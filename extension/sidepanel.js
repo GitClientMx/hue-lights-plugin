@@ -6,11 +6,18 @@ const list = document.querySelector('#lights');
 const openBridge = document.querySelector('#open-bridge');
 
 let lights = [];
+let rooms = [];
 
 // Alleen het antwoord op de laatste aanvraag mag het paneel bijwerken.
 let latestRequest = 0;
 
 function showSummary() {
+
+  for (const room of rooms) {
+    const on = room.lights.filter((light) => light.on).length;
+    const none = room.lights.every((light) => !light.reachable);
+    room.counter.textContent = on ? `${on} aan` : none ? 'niet bereikbaar' : 'alles uit';
+  }
 
   help.hidden = true;
   status.textContent = `${lights.length} lampen, ${lights.filter((light) => light.on).length} aan`;
@@ -164,6 +171,36 @@ function describeError(error) {
   return error.message;
 }
 
+// Kamers op naam, met de lampen zonder kamer onderaan.
+function groupByRoom(all) {
+
+  const groups = Map.groupBy(all, (light) => light.room);
+
+  return [...groups].sort(([a], [b]) => (a === null) - (b === null) || String(a).localeCompare(String(b), 'nl', { numeric: true }));
+}
+
+function renderRoom([name, members], settings) {
+
+  const section = document.createElement('section');
+  const heading = document.createElement('h2');
+
+  const title = document.createElement('span');
+  title.className = 'name';
+  title.textContent = name ?? 'Zonder kamer';
+
+  const counter = document.createElement('span');
+  counter.className = 'state';
+  rooms.push({ lights: members, counter });
+
+  const items = document.createElement('ul');
+  items.append(...members.map((light) => renderLight(light, settings)));
+
+  heading.append(title, counter);
+  section.append(heading, items);
+
+  return section;
+}
+
 async function load() {
 
   const request = ++latestRequest;
@@ -195,7 +232,8 @@ async function load() {
     }
 
     lights = result;
-    list.replaceChildren(...lights.map((light) => renderLight(light, { address, key })));
+    rooms = [];
+    list.replaceChildren(...groupByRoom(lights).map((group) => renderRoom(group, { address, key })));
     showSummary();
   } catch (error) {
 

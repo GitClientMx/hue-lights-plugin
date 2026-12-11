@@ -61,7 +61,10 @@ export async function setBrightness(settings, id, brightness) {
 /** Haalt alle lampen op via de Hue API v2, gesorteerd op naam. */
 export async function fetchLights(settings) {
 
-  const [data, connections] = await Promise.all([request(settings, 'light'), request(settings, 'zigbee_connectivity')]);
+  const [data, connections, rooms] = await Promise.all(['light', 'zigbee_connectivity', 'room'].map((path) => request(settings, path)));
+
+  // Een kamer bevat apparaten, dus ook deze koppeling loopt via de eigenaar van de lamp.
+  const roomNames = new Map(rooms.flatMap((room) => room.children.map((child) => [child.rid, room.metadata.name])));
 
   // Bereikbaarheid hoort bij het apparaat waar de lamp deel van is, niet bij de lamp zelf.
   const unreachable = new Set(connections
@@ -72,6 +75,7 @@ export async function fetchLights(settings) {
     .map((light) => ({
       id: light.id,
       name: light.metadata.name,
+      room: roomNames.get(light.owner.rid) ?? null,
       reachable: !unreachable.has(light.owner.rid),
       // De bridge onthoudt de laatste stand, ook als de lamp al lang geen stroom meer heeft.
       on: light.on.on && !unreachable.has(light.owner.rid),
