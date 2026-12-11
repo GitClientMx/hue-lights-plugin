@@ -13,6 +13,7 @@ body {
 .top {
   position: sticky;
   top: 0;
+  z-index: 1;
   background: Canvas;
 }
 
@@ -33,6 +34,42 @@ h1 {
 }
 
 #error:empty {
+  display: none;
+}
+
+.hide {
+  display: flex;
+  padding: 2px;
+  border: 0;
+  background: none;
+  color: inherit;
+  opacity: 0.45;
+  cursor: pointer;
+}
+
+.hide:hover,
+.hide:focus-visible {
+  opacity: 1;
+}
+
+#hidden-rooms {
+  margin-top: 24px;
+}
+
+#hidden-rooms summary {
+  cursor: pointer;
+}
+
+#hidden-list li {
+  display: flex;
+  padding: 6px 0;
+}
+
+#hidden-list li[hidden] {
+  display: none;
+}
+
+#hidden-list li::before {
   display: none;
 }
 
