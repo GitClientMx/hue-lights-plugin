@@ -121,7 +121,7 @@ export async function fetchLights(settings) {
   // Een kamer bevat apparaten, dus ook deze koppeling loopt via de eigenaar van de lamp.
   // Lampen uit dezelfde kamer delen hetzelfde object, zodat het paneel erop kan groeperen.
   const roomByDevice = new Map(rooms.flatMap((room) => {
-    const info = { name: room.metadata.name, groupId: room.services.find((service) => service.rtype === 'grouped_light')?.rid ?? null };
+    const info = { id: room.id, name: room.metadata.name, groupId: room.services.find((service) => service.rtype === 'grouped_light')?.rid ?? null };
 
     return room.children.map((child) => [child.rid, info]);
   }));
