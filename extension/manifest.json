@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Hue Lampen",
-  "version": "0.13.0",
-  "description": "Bedien je Philips Hue-lampen vanuit het zijpaneel.",
+  "name": "__MSG_app_name__",
+  "version": "1.0.0",
+  "description": "__MSG_app_description__",
+  "default_locale": "en",
   "minimum_chrome_version": "116",
   "permissions": ["sidePanel", "storage"],
   "host_permissions": ["https://discovery.meethue.com/*"],
@@ -11,7 +12,7 @@
     "service_worker": "background.js"
   },
   "action": {
-    "default_title": "Hue Lampen"
+    "default_title": "__MSG_action_title__"
   },
   "side_panel": {
     "default_path": "sidepanel.html"

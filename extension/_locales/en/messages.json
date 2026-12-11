@@ -1,0 +1,200 @@
+{
+  "app_name": {
+    "message": "Lights with Kaas"
+  },
+  "app_description": {
+    "message": "Control your Philips Hue lights from the side panel: switch, dim, group by room and put them in your own order."
+  },
+  "action_title": {
+    "message": "Open the lights panel"
+  },
+  "title_lights": {
+    "message": "Lights"
+  },
+  "title_settings": {
+    "message": "Settings"
+  },
+  "refresh": {
+    "message": "Refresh"
+  },
+  "settings": {
+    "message": "Settings"
+  },
+  "back": {
+    "message": "Back"
+  },
+  "loading": {
+    "message": "Loading…"
+  },
+  "count_lights_one": {
+    "message": "{0} light"
+  },
+  "count_lights_other": {
+    "message": "{0} lights"
+  },
+  "count_on": {
+    "message": "{0} on"
+  },
+  "count_unreachable": {
+    "message": "{0} unreachable"
+  },
+  "room_all_off": {
+    "message": "all off"
+  },
+  "room_unreachable": {
+    "message": "unreachable"
+  },
+  "no_room": {
+    "message": "No room"
+  },
+  "state_off": {
+    "message": "Off"
+  },
+  "state_on": {
+    "message": "On"
+  },
+  "state_on_percent": {
+    "message": "On · {0}%"
+  },
+  "state_unreachable": {
+    "message": "Unreachable"
+  },
+  "brightness_label": {
+    "message": "Brightness of {0}"
+  },
+  "room_switch_label": {
+    "message": "All lights in {0}"
+  },
+  "grip_label": {
+    "message": "Move {0} with the up or down arrow"
+  },
+  "grip_title": {
+    "message": "Drag to move"
+  },
+  "hide_room": {
+    "message": "Hide room"
+  },
+  "hide_room_label": {
+    "message": "Hide {0}"
+  },
+  "hidden_rooms": {
+    "message": "Hidden rooms ({0})"
+  },
+  "show": {
+    "message": "Show"
+  },
+  "show_label": {
+    "message": "Show {0} again"
+  },
+  "need_pairing": {
+    "message": "Pair your bridge first in Settings."
+  },
+  "need_access": {
+    "message": "The extension is not allowed to reach the bridge. Save the settings again."
+  },
+  "stream_interrupted": {
+    "message": "Automatic updating was interrupted. Reconnecting…"
+  },
+  "help_open_bridge": {
+    "message": "Open the bridge in a tab"
+  },
+  "help_then_refresh": {
+    "message": ", accept the certificate warning, then click Refresh."
+  },
+  "error_timeout": {
+    "message": "The bridge does not respond. Are you on the same network?"
+  },
+  "error_no_connection": {
+    "message": "No connection to the bridge. Usually Edge does not trust its certificate yet."
+  },
+  "error_key_rejected": {
+    "message": "The bridge rejects the application key. Check the settings."
+  },
+  "error_light_unreachable": {
+    "message": "The bridge cannot reach this light. Is it powered on?"
+  },
+  "error_bridge_status": {
+    "message": "The bridge answered with status {0}."
+  },
+  "error_discovery_rate": {
+    "message": "The search service has been used too often. Try again later or enter the address yourself."
+  },
+  "error_discovery_status": {
+    "message": "The search service answered with status {0}."
+  },
+  "step_bridge": {
+    "message": "Bridge"
+  },
+  "bridge_hint": {
+    "message": "The address of your Hue Bridge on your network. Let it search, or enter it yourself."
+  },
+  "address_label": {
+    "message": "Address"
+  },
+  "search": {
+    "message": "Search"
+  },
+  "searching": {
+    "message": "Searching…"
+  },
+  "invalid_address": {
+    "message": "Enter a valid address, or click Search."
+  },
+  "bridge_found": {
+    "message": "Bridge found. Now click Pair."
+  },
+  "bridges_found": {
+    "message": "More bridges found: {0}. Choose the right address."
+  },
+  "no_bridge_found": {
+    "message": "No bridge found. Is it on, and are you on the same network? Otherwise enter the address yourself."
+  },
+  "discovery_unreachable": {
+    "message": "The search service cannot be reached. Enter the address yourself."
+  },
+  "step_pair": {
+    "message": "Pairing"
+  },
+  "pair_hint": {
+    "message": "Click Pair, then press the round button on the bridge within 30 seconds."
+  },
+  "pair": {
+    "message": "Pair"
+  },
+  "pair_waiting": {
+    "message": "Now press the round button on the bridge. Waiting…"
+  },
+  "pair_timeout": {
+    "message": "The button was not pressed. Click Pair to try again."
+  },
+  "pair_help_then": {
+    "message": ", accept the certificate warning, then click Pair again."
+  },
+  "pair_no_answer": {
+    "message": "The bridge does not respond. Is the address correct?"
+  },
+  "no_permission": {
+    "message": "Without permission the extension cannot reach the bridge."
+  },
+  "manual": {
+    "message": "Set up manually"
+  },
+  "manual_hint": {
+    "message": "Do you already have an application key, or did only the address change?"
+  },
+  "key_label": {
+    "message": "Application key"
+  },
+  "save": {
+    "message": "Save"
+  },
+  "key_missing": {
+    "message": "Click Pair, or enter a key under Set up manually."
+  },
+  "language_label": {
+    "message": "Language"
+  },
+  "language_auto": {
+    "message": "Automatic (browser)"
+  }
+}

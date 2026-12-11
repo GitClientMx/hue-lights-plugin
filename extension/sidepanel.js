@@ -1,5 +1,6 @@
 import { fetchLights, permissionPattern, setBrightness, setLight, setRoom, watchEvents } from './hue.js';
-import { initSettings, openSettings } from './settings.js';
+import { initI18n, t, tn, translatePage } from './i18n.js';
+import { closeSettings, initSettings, openSettings } from './settings.js';
 
 const RECONNECT_MS = 5000;
 const REFRESH_DELAY_MS = 300;
@@ -34,7 +35,7 @@ function showSummary() {
   for (const room of rooms) {
     const on = room.lights.filter((light) => light.on).length;
     const none = room.lights.every((light) => !light.reachable);
-    room.counter.textContent = on ? `${on} aan` : none ? 'niet bereikbaar' : 'alles uit';
+    room.counter.textContent = on ? t('count_on', on) : none ? t('room_unreachable') : t('room_all_off');
 
     // Tijdens een eigen opdracht blijft de schakelaar staan zoals je hem zette.
     if (room.input && !room.busy) {
@@ -45,13 +46,14 @@ function showSummary() {
 
   showHidden();
 
-  status.textContent = `${lights.length} lampen, ${lights.filter((light) => light.on).length} aan`;
-
+  const parts = [tn('count_lights', lights.length), t('count_on', lights.filter((light) => light.on).length)];
   const unreachable = lights.filter((light) => !light.reachable).length;
 
   if (unreachable) {
-    status.textContent += `, ${unreachable} niet bereikbaar`;
+    parts.push(t('count_unreachable', unreachable));
   }
+
+  status.textContent = parts.join(', ');
 }
 
 // Verborgen kamers staan onderaan, met het aantal lampen dat daar nog brandt.
@@ -75,7 +77,7 @@ function showHidden() {
   }
 
   hiddenBox.hidden = !count;
-  hiddenBox.querySelector('summary').textContent = `Verborgen kamers (${count})` + (on ? ` · ${on} aan` : '');
+  hiddenBox.querySelector('summary').textContent = t('hidden_rooms', count) + (on ? ` · ${t('count_on', on)}` : '');
 }
 
 function setHidden(key, hidden) {
@@ -103,8 +105,8 @@ function renderRestore(key, name) {
 
   const button = document.createElement('button');
   button.type = 'button';
-  button.textContent = 'Tonen';
-  button.setAttribute('aria-label', `${name} weer tonen`);
+  button.textContent = t('show');
+  button.setAttribute('aria-label', t('show_label', name));
   button.addEventListener('click', () => setHidden(key, false));
 
   item.append(title, state, button);
@@ -118,8 +120,8 @@ function renderHideButton(key, name) {
   button.type = 'button';
   button.className = 'hide';
   button.innerHTML = HIDE_ICON;
-  button.title = 'Kamer verbergen';
-  button.setAttribute('aria-label', `${name} verbergen`);
+  button.title = t('hide_room');
+  button.setAttribute('aria-label', t('hide_room_label', name));
   button.addEventListener('click', () => {
     setHidden(key, true);
     hiddenBox.querySelector('summary').focus();
@@ -145,14 +147,14 @@ function showError(error, address, prefix = '') {
 function describeState(light, brightness = light.brightness) {
 
   if (!light.reachable) {
-    return 'Niet bereikbaar';
+    return t('state_unreachable');
   }
 
   if (!light.on) {
-    return 'Uit';
+    return t('state_off');
   }
 
-  return brightness === null ? 'Aan' : `Aan · ${Math.round(brightness)}%`;
+  return brightness === null ? t('state_on') : t('state_on_percent', Math.round(brightness));
 }
 
 function showState(item, light) {
@@ -236,7 +238,7 @@ function renderSlider(item, light, settings) {
   slider.type = 'range';
   slider.min = 1;
   slider.max = 100;
-  slider.setAttribute('aria-label', `Helderheid van ${light.name}`);
+  slider.setAttribute('aria-label', t('brightness_label', light.name));
   slider.addEventListener('input', () => {
     light.dragging = true;
     item.querySelector('.state').textContent = describeState(light, Number(slider.value));
@@ -286,12 +288,12 @@ function renderLight(light, settings) {
 function describeError(error) {
 
   if (error.name === 'TimeoutError') {
-    return 'De bridge geeft geen antwoord. Zit je op hetzelfde netwerk?';
+    return t('error_timeout');
   }
 
   // fetch meldt een onbereikbare host en een geweigerd certificaat allebei als TypeError.
   if (error instanceof TypeError) {
-    return 'Geen verbinding met de bridge. Meestal vertrouwt Edge het certificaat nog niet.';
+    return t('error_no_connection');
   }
 
   return error.message;
@@ -374,8 +376,8 @@ function makeMovable(section, heading, name) {
   grip.textContent = '⠿';
   grip.tabIndex = 0;
   grip.setAttribute('role', 'button');
-  grip.setAttribute('aria-label', `${name} verplaatsen met pijl omhoog of omlaag`);
-  grip.title = 'Sleep om te verplaatsen';
+  grip.setAttribute('aria-label', t('grip_label', name));
+  grip.title = t('grip_title');
   grip.addEventListener('keydown', (event) => moveByKey(event, section));
   heading.prepend(grip);
 
@@ -427,7 +429,7 @@ function renderRoom([info, members], settings) {
 
   const title = document.createElement('span');
   title.className = 'name';
-  title.textContent = info?.name ?? 'Zonder kamer';
+  title.textContent = info?.name ?? t('no_room');
 
   const counter = document.createElement('span');
   counter.className = 'state';
@@ -440,7 +442,7 @@ function renderRoom([info, members], settings) {
     room.input = document.createElement('input');
     room.input.type = 'checkbox';
     room.input.setAttribute('role', 'switch');
-    room.input.setAttribute('aria-label', `Alle lampen in ${info.name}`);
+    room.input.setAttribute('aria-label', t('room_switch_label', info.name));
     room.input.addEventListener('change', () => toggleRoom(room, info, settings));
     heading.append(room.input);
   }
@@ -547,7 +549,7 @@ async function watch() {
     return;
   }
 
-  problem.textContent = 'Automatisch bijwerken is onderbroken. Er wordt opnieuw verbonden…';
+  problem.textContent = t('stream_interrupted');
 
   setTimeout(() => {
 
@@ -563,7 +565,7 @@ async function load() {
 
   stream?.abort();
   clearError();
-  status.textContent = 'Laden…';
+  status.textContent = t('loading');
 
   const stored = await chrome.storage.local.get(['address', 'key', 'roomOrder', 'hiddenRooms']);
   const { address, key } = stored;
@@ -573,7 +575,7 @@ async function load() {
   if (!address || !key) {
     list.replaceChildren();
     hiddenBox.hidden = true;
-    status.textContent = 'Koppel eerst je bridge bij Instellingen.';
+    status.textContent = t('need_pairing');
 
     // Bij een eerste start meteen naar het instellingenscherm.
     openSettings();
@@ -584,7 +586,7 @@ async function load() {
   if (!await chrome.permissions.contains({ origins: [permissionPattern(address)] })) {
     list.replaceChildren();
     hiddenBox.hidden = true;
-    status.textContent = 'De extensie mag de bridge niet benaderen. Sla de instellingen opnieuw op.';
+    status.textContent = t('need_access');
 
     return;
   }
@@ -621,8 +623,12 @@ list.addEventListener('drop', (event) => event.preventDefault());
 chrome.storage.onChanged.addListener((changes) => {
 
   if (changes.address || changes.key) {
+    // Ook als de instellingen in een ander venster zijn aangepast, hoort dit paneel dan weer de lampen te tonen.
+    closeSettings();
     load();
   }
 });
 
+await initI18n();
+translatePage();
 load();

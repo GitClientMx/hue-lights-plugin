@@ -1,4 +1,5 @@
 import { createKey, discoverBridges, normalizeAddress, permissionPattern } from './hue.js';
+import { STORAGE_KEY, t } from './i18n.js';
 
 // De bridge geeft na een druk op de knop 30 seconden de tijd; we wachten iets langer.
 const PAIR_ATTEMPTS = 20;
@@ -14,6 +15,7 @@ const help = document.querySelector('#pair-help');
 const openBridge = document.querySelector('#pair-bridge');
 const title = document.querySelector('h1');
 const openButton = document.querySelector('#settings');
+const languageSelect = document.querySelector('#language');
 
 // Weggaan of opnieuw koppelen breekt een lopende koppeling af.
 let pairing = 0;
@@ -35,21 +37,23 @@ function showStatus(message, state = 'info') {
 /** Toont het instellingenscherm in het zijpaneel. */
 export async function openSettings() {
 
-  const { address, key } = await chrome.storage.local.get(['address', 'key']);
+  const { address, key, [STORAGE_KEY]: language } = await chrome.storage.local.get(['address', 'key', STORAGE_KEY]);
 
+  languageSelect.value = language ?? '';
   addressInput.value = address ?? '';
   keyInput.value = key ?? '';
   showStatus('');
-  title.textContent = 'Instellingen';
+  title.textContent = t('title_settings');
   document.body.classList.add('settings-open');
   window.scrollTo(0, 0);
   addressInput.focus();
 }
 
-function close() {
+/** Sluit het instellingenscherm en toont weer de lampen. */
+export function closeSettings() {
 
   stopPairing();
-  title.textContent = 'Lampen';
+  title.textContent = t('title_lights');
   document.body.classList.remove('settings-open');
   openButton.focus();
 }
@@ -59,7 +63,7 @@ function readAddress() {
   try {
     return normalizeAddress(addressInput.value);
   } catch {
-    showStatus('Vul een geldig adres in, of klik op Zoek.', 'error');
+    showStatus(t('invalid_address'), 'error');
 
     return null;
   }
@@ -71,7 +75,7 @@ async function askAccess(address) {
   const granted = await chrome.permissions.request({ origins: [permissionPattern(address)] });
 
   if (!granted) {
-    showStatus('Zonder toestemming kan de extensie de bridge niet benaderen.', 'error');
+    showStatus(t('no_permission'), 'error');
   }
 
   return granted;
@@ -80,7 +84,7 @@ async function askAccess(address) {
 async function store(address, key, onSaved) {
 
   await chrome.storage.local.set({ address, key });
-  close();
+  closeSettings();
   onSaved();
 }
 
@@ -88,24 +92,24 @@ async function search() {
 
   stopPairing();
   searchButton.disabled = true;
-  showStatus('Zoeken…', 'busy');
+  showStatus(t('searching'), 'busy');
 
   try {
     const addresses = await discoverBridges();
 
     if (!addresses.length) {
-      showStatus('Geen bridge gevonden. Staat hij aan en zit je op hetzelfde netwerk? Anders vul je het adres zelf in.', 'error');
+      showStatus(t('no_bridge_found'), 'error');
     } else {
       addressInput.value = addresses[0];
 
       if (addresses.length === 1) {
-        showStatus('Bridge gevonden. Klik nu op Koppel.', 'ok');
+        showStatus(t('bridge_found'), 'ok');
       } else {
-        showStatus(`Meer bridges gevonden: ${addresses.join(', ')}. Kies het juiste adres.`);
+        showStatus(t('bridges_found', addresses.join(', ')));
       }
     }
   } catch (error) {
-    showStatus(error instanceof TypeError || error.name === 'TimeoutError' ? 'De zoekdienst is niet bereikbaar. Vul het adres zelf in.' : error.message, 'error');
+    showStatus(error instanceof TypeError || error.name === 'TimeoutError' ? t('discovery_unreachable') : error.message, 'error');
   }
 
   searchButton.disabled = false;
@@ -121,7 +125,7 @@ async function pair(onSaved) {
 
   const attempt = ++pairing;
   pairButton.disabled = true;
-  showStatus('Druk nu op de ronde knop op de bridge. Ik wacht…', 'busy');
+  showStatus(t('pair_waiting'), 'busy');
 
   try {
 
@@ -145,7 +149,7 @@ async function pair(onSaved) {
       }
     }
 
-    showStatus('De knop is niet ingedrukt. Klik op Koppel om het opnieuw te proberen.', 'error');
+    showStatus(t('pair_timeout'), 'error');
   } catch (error) {
 
     if (attempt !== pairing) {
@@ -154,11 +158,11 @@ async function pair(onSaved) {
 
     // Een geweigerd certificaat en een onbereikbare bridge geven allebei een TypeError.
     if (error instanceof TypeError) {
-      showStatus('Geen verbinding met de bridge. Meestal vertrouwt Edge het certificaat nog niet.', 'error');
+      showStatus(t('error_no_connection'), 'error');
       openBridge.href = address;
       help.hidden = false;
     } else {
-      showStatus(error.name === 'TimeoutError' ? 'De bridge geeft geen antwoord. Klopt het adres?' : error.message, 'error');
+      showStatus(error.name === 'TimeoutError' ? t('pair_no_answer') : error.message, 'error');
     }
   }
 
@@ -178,7 +182,7 @@ async function save(event, onSaved) {
   }
 
   if (!key) {
-    showStatus('Klik op Koppel, of vul bij Handmatig instellen een key in.', 'error');
+    showStatus(t('key_missing'), 'error');
 
     return;
   }
@@ -192,8 +196,18 @@ async function save(event, onSaved) {
 export function initSettings(onSaved) {
 
   openButton.addEventListener('click', openSettings);
+  languageSelect.addEventListener('change', async () => {
+
+    if (languageSelect.value) {
+      await chrome.storage.local.set({ [STORAGE_KEY]: languageSelect.value });
+    } else {
+      await chrome.storage.local.remove(STORAGE_KEY);
+    }
+
+    location.reload();
+  });
   searchButton.addEventListener('click', search);
   pairButton.addEventListener('click', () => pair(onSaved));
-  document.querySelector('#back').addEventListener('click', close);
+  document.querySelector('#back').addEventListener('click', closeSettings);
   form.addEventListener('submit', (event) => save(event, onSaved));
 }
