@@ -58,13 +58,24 @@ export async function setBrightness(settings, id, brightness) {
   await request(settings, `light/${id}`, { method: 'PUT', body: JSON.stringify({ dimming: { brightness } }) });
 }
 
+/** Zet alle lampen van een kamer in één keer aan of uit. */
+export async function setRoom(settings, groupId, on) {
+
+  await request(settings, `grouped_light/${groupId}`, { method: 'PUT', body: JSON.stringify({ on: { on } }) });
+}
+
 /** Haalt alle lampen op via de Hue API v2, gesorteerd op naam. */
 export async function fetchLights(settings) {
 
   const [data, connections, rooms] = await Promise.all(['light', 'zigbee_connectivity', 'room'].map((path) => request(settings, path)));
 
   // Een kamer bevat apparaten, dus ook deze koppeling loopt via de eigenaar van de lamp.
-  const roomNames = new Map(rooms.flatMap((room) => room.children.map((child) => [child.rid, room.metadata.name])));
+  // Lampen uit dezelfde kamer delen hetzelfde object, zodat het paneel erop kan groeperen.
+  const roomByDevice = new Map(rooms.flatMap((room) => {
+    const info = { name: room.metadata.name, groupId: room.services.find((service) => service.rtype === 'grouped_light')?.rid ?? null };
+
+    return room.children.map((child) => [child.rid, info]);
+  }));
 
   // Bereikbaarheid hoort bij het apparaat waar de lamp deel van is, niet bij de lamp zelf.
   const unreachable = new Set(connections
@@ -75,7 +86,7 @@ export async function fetchLights(settings) {
     .map((light) => ({
       id: light.id,
       name: light.metadata.name,
-      room: roomNames.get(light.owner.rid) ?? null,
+      room: roomByDevice.get(light.owner.rid) ?? null,
       reachable: !unreachable.has(light.owner.rid),
       // De bridge onthoudt de laatste stand, ook als de lamp al lang geen stroom meer heeft.
       on: light.on.on && !unreachable.has(light.owner.rid),

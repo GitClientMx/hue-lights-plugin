@@ -28,8 +28,13 @@ h1 {
   font-size: 18px;
 }
 
+h2 input[role="switch"]:disabled {
+  opacity: 0.3;
+}
+
 h2 {
   display: flex;
+  align-items: center;
   gap: 8px;
   margin: 18px 0 0;
   font-size: 14px;
