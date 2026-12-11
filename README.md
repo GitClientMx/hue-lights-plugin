@@ -8,6 +8,14 @@ wordt onthouden.
 
 Met het oog in de kop verberg je een kamer. Onderaan, bij **Verborgen kamers**, haal je die weer terug.
 
+## Schermafbeeldingen
+
+| Lampen per kamer | Instellingen |
+| --- | --- |
+| <img src="docs/screenshots/lampen.png" alt="Het zijpaneel met lampen gegroepeerd per kamer, met schakelaars en helderheidsschuiven" width="300"> | <img src="docs/screenshots/instellingen.png" alt="Het instellingenscherm met de stappen Bridge en Koppelen" width="300"> |
+
+Voorbeeldgegevens: de kamers en lampen op de afbeeldingen zijn verzonnen.
+
 ## Installeren
 
 1. Open `edge://extensions` en zet **Ontwikkelaarsmodus** aan.
