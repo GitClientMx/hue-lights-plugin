@@ -23,6 +23,55 @@ header {
   gap: 6px;
 }
 
+header button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, currentColor 4%, transparent);
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+header button:hover {
+  border-color: color-mix(in srgb, currentColor 32%, transparent);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+header button:active {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+
+header button:focus-visible {
+  outline: 2px solid #0f6cbd;
+  outline-offset: 2px;
+}
+
+header svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* In een smal paneel alleen de pictogrammen; de tekst blijft bestaan voor schermlezers. */
+@media (max-width: 359px) {
+  header .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  header svg {
+    width: 17px;
+    height: 17px;
+  }
+}
+
 h1 {
   flex: 1;
   margin: 0;
