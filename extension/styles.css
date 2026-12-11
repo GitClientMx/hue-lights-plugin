@@ -71,6 +71,20 @@ li.on::before {
   opacity: 0.7;
 }
 
+.unreachable label {
+  cursor: default;
+}
+
+.unreachable .name,
+.unreachable::before {
+  opacity: 0.5;
+}
+
+.unreachable input[role="switch"] {
+  opacity: 0.3;
+  cursor: default;
+}
+
 input[role="switch"] {
   appearance: none;
   position: relative;
@@ -102,7 +116,7 @@ input[role="switch"]:checked::after {
   translate: 16px;
 }
 
-input[role="switch"]:disabled {
+li:not(.unreachable) input[role="switch"]:disabled {
   opacity: 0.5;
   cursor: wait;
 }

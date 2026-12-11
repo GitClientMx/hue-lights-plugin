@@ -14,6 +14,12 @@ function showSummary() {
 
   help.hidden = true;
   status.textContent = `${lights.length} lampen, ${lights.filter((light) => light.on).length} aan`;
+
+  const unreachable = lights.filter((light) => !light.reachable).length;
+
+  if (unreachable) {
+    status.textContent += `, ${unreachable} niet bereikbaar`;
+  }
 }
 
 function showError(error, address, prefix = '') {
@@ -26,9 +32,20 @@ function showError(error, address, prefix = '') {
 function showState(item, light) {
 
   item.classList.toggle('on', light.on);
-  item.querySelector('input').checked = light.on;
+  item.classList.toggle('unreachable', !light.reachable);
+
+  const input = item.querySelector('input');
+  input.checked = light.on;
+  input.disabled = !light.reachable;
 
   const state = item.querySelector('.state');
+
+  if (!light.reachable) {
+    state.textContent = 'Niet bereikbaar';
+
+    return;
+  }
+
   state.textContent = light.on ? 'Aan' : 'Uit';
 
   if (light.on && light.brightness !== null) {
@@ -53,7 +70,6 @@ async function toggle(item, light, settings) {
 
   // Bij een fout springt de schakelaar zo terug naar de laatst bekende stand.
   showState(item, light);
-  input.disabled = false;
 }
 
 function renderLight(light, settings) {

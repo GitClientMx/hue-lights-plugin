@@ -55,13 +55,20 @@ export async function setLight(settings, id, on) {
 /** Haalt alle lampen op via de Hue API v2, gesorteerd op naam. */
 export async function fetchLights(settings) {
 
-  const data = await request(settings, 'light');
+  const [data, connections] = await Promise.all([request(settings, 'light'), request(settings, 'zigbee_connectivity')]);
+
+  // Bereikbaarheid hoort bij het apparaat waar de lamp deel van is, niet bij de lamp zelf.
+  const unreachable = new Set(connections
+    .filter((connection) => connection.status === 'disconnected' || connection.status === 'connectivity_issue')
+    .map((connection) => connection.owner.rid));
 
   return data
     .map((light) => ({
       id: light.id,
       name: light.metadata.name,
-      on: light.on.on,
+      reachable: !unreachable.has(light.owner.rid),
+      // De bridge onthoudt de laatste stand, ook als de lamp al lang geen stroom meer heeft.
+      on: light.on.on && !unreachable.has(light.owner.rid),
       brightness: light.dimming?.brightness ?? null,
     }))
     .sort((a, b) => a.name.localeCompare(b.name, 'nl', { numeric: true }));
