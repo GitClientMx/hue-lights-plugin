@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hue Lampen – instellingen</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <h1>Instellingen</h1>
+  <form id="form">
+    <label for="address">Adres van de bridge</label>
+    <input id="address" required placeholder="192.168.2.3" autocomplete="off">
+    <label for="key">Application key</label>
+    <input id="key" type="password" required autocomplete="off">
+    <button type="submit">Opslaan</button>
+  </form>
+  <p id="status" role="status"></p>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

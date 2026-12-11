@@ -1,0 +1,75 @@
+const TIMEOUT_MS = 8000;
+
+/** Maakt van '192.168.2.3' of 'https://192.168.2.3/' steeds 'https://192.168.2.3'. */
+export function normalizeAddress(input) {
+
+  const host = input.trim().replace(/^[a-z]+:\/\//i, '');
+
+  return new URL(`https://${host}`).origin;
+}
+
+/** Het patroon waarvoor de extensie toestemming nodig heeft om de bridge te bereiken. */
+export function permissionPattern(address) {
+
+  return `https://${new URL(address).hostname}/*`;
+}
+
+async function request({ address, key }, path, options = {}) {
+
+  const response = await fetch(`${address}/clip/v2/resource/${path}`, {
+    ...options,
+    headers: { 'hue-application-key': key },
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+
+  if (response.status === 401 || response.status === 403) {
+    throw new Error('De bridge weigert de application key. Controleer de instellingen.');
+  }
+
+  const body = await response.json().catch(() => null);
+
+  // De bridge kan ook bij een geslaagde status fouten melden, bijvoorbeeld voor een lamp zonder stroom.
+  if (body?.errors?.length) {
+    const description = body.errors.map((error) => error.description).join(' ');
+
+    if (description.includes('communication issues')) {
+      throw new Error('De bridge kan deze lamp niet bereiken. Staat er stroom op?');
+    }
+
+    throw new Error(description);
+  }
+
+  if (!response.ok || !body) {
+    throw new Error(`De bridge antwoordde met status ${response.status}.`);
+  }
+
+  return body.data;
+}
+
+/** Zet één lamp aan of uit. */
+export async function setLight(settings, id, on) {
+
+  await request(settings, `light/${id}`, { method: 'PUT', body: JSON.stringify({ on: { on } }) });
+}
+
+/** Haalt alle lampen op via de Hue API v2, gesorteerd op naam. */
+export async function fetchLights(settings) {
+
+  const [data, connections] = await Promise.all([request(settings, 'light'), request(settings, 'zigbee_connectivity')]);
+
+  // Bereikbaarheid hoort bij het apparaat waar de lamp deel van is, niet bij de lamp zelf.
+  const unreachable = new Set(connections
+    .filter((connection) => connection.status === 'disconnected' || connection.status === 'connectivity_issue')
+    .map((connection) => connection.owner.rid));
+
+  return data
+    .map((light) => ({
+      id: light.id,
+      name: light.metadata.name,
+      reachable: !unreachable.has(light.owner.rid),
+      // De bridge onthoudt de laatste stand, ook als de lamp al lang geen stroom meer heeft.
+      on: light.on.on && !unreachable.has(light.owner.rid),
+      brightness: light.dimming?.brightness ?? null,
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'nl', { numeric: true }));
+}

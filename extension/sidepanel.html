@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hue Lampen</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="top">
+  <header>
+    <h1>Lampen</h1>
+    <button type="button" id="refresh">Vernieuwen</button>
+    <button type="button" id="settings">Instellingen</button>
+  </header>
+  <p id="status" role="status"></p>
+  <p id="help" hidden>
+    <a id="open-bridge" target="_blank" rel="noreferrer">Open de bridge in een tabblad</a>,
+    accepteer de certificaatwaarschuwing en klik daarna op Vernieuwen.
+  </p>
+  </div>
+  <ul id="lights"></ul>
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>
