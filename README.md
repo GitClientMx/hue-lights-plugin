@@ -13,7 +13,7 @@ Met het oog in de kop verberg je een kamer. Onderaan, bij **Verborgen kamers**, 
 1. Open `edge://extensions` en zet **Ontwikkelaarsmodus** aan.
 2. Kies **Uitgepakte extensie laden** en selecteer de map `extension`.
 3. Klik in de werkbalk op **Hue Lampen**. Staat de knop er niet, maak hem dan zichtbaar via het menu Extensies.
-4. Klik in het zijpaneel op **Instellingen**, vul het adres van de bridge en je application key in en sla op.
+4. Klik in het zijpaneel op **Instellingen**, vul in het paneel het adres van de bridge en je application key in en sla op.
 
 ## Certificaat
 

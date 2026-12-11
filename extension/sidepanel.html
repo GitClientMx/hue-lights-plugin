@@ -22,6 +22,12 @@
       </svg>
       <span class="label">Instellingen</span>
     </button>
+    <button type="button" id="back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M19 12H5M11 6l-6 6 6 6"/>
+      </svg>
+      Terug
+    </button>
   </header>
   <p id="status" role="status"></p>
   <p id="error" role="alert"></p>
@@ -29,6 +35,16 @@
     <a id="open-bridge" target="_blank" rel="noreferrer">Open de bridge in een tabblad</a>,
     accepteer de certificaatwaarschuwing en klik daarna op Vernieuwen.
   </p>
+  </div>
+  <div id="settings-view">
+    <form id="settings-form">
+      <label for="address">Adres van de bridge</label>
+      <input id="address" required placeholder="192.168.2.3" autocomplete="off">
+      <label for="key">Application key</label>
+      <input id="key" type="password" required autocomplete="off">
+      <button type="submit">Opslaan</button>
+    </form>
+    <p id="settings-status" role="status"></p>
   </div>
   <main id="lights"></main>
   <details id="hidden-rooms" hidden>
