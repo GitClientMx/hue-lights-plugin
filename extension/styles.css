@@ -1,0 +1,67 @@
+:root {
+  color-scheme: light dark;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+}
+
+body {
+  margin: 0;
+  padding: 12px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+h1 {
+  flex: 1;
+  margin: 0;
+  font-size: 18px;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+}
+
+li::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: 50%;
+}
+
+li.on::before {
+  border-color: #e8a200;
+  background: #ffc83d;
+}
+
+.name {
+  flex: 1;
+}
+
+.state {
+  opacity: 0.7;
+}
+
+form {
+  display: grid;
+  gap: 6px;
+  max-width: 420px;
+}
+
+form button {
+  justify-self: start;
+}
