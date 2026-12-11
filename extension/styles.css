@@ -257,6 +257,32 @@ form {
   margin-top: 16px;
 }
 
+form p {
+  margin: 6px 0 0;
+}
+
+form p:empty {
+  display: none;
+}
+
+form details {
+  margin-top: 16px;
+}
+
+form summary {
+  cursor: pointer;
+}
+
+form details :is(label, input) {
+  display: block;
+  margin-top: 6px;
+}
+
+form details input {
+  box-sizing: border-box;
+  width: 100%;
+}
+
 form input {
   padding: 6px 8px;
   border: 1px solid color-mix(in srgb, currentColor 25%, transparent);

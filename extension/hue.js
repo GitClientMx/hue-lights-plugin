@@ -17,6 +17,47 @@ export function permissionPattern(address) {
   return `https://${new URL(address).hostname}/*`;
 }
 
+/** Vraagt de zoekdienst van Philips welke bridges er op dit netwerk zijn. */
+export async function discoverBridges() {
+
+  const response = await fetch('https://discovery.meethue.com/', { signal: AbortSignal.timeout(TIMEOUT_MS) });
+
+  if (response.status === 429) {
+    throw new Error('De zoekdienst is even te vaak gebruikt. Probeer het later of vul het adres zelf in.');
+  }
+
+  if (!response.ok) {
+    throw new Error(`De zoekdienst antwoordde met status ${response.status}.`);
+  }
+
+  const bridges = await response.json();
+
+  return bridges.map((bridge) => normalizeAddress(bridge.internalipaddress));
+}
+
+/** Vraagt de bridge om een application key. Geeft null zolang de knop op de bridge niet is ingedrukt. */
+export async function createKey(address) {
+
+  const response = await fetch(`${address}/api`, {
+    method: 'POST',
+    body: JSON.stringify({ devicetype: 'hue_lights#edge' }),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+
+  const [result] = await response.json();
+
+  if (result.success) {
+    return result.success.username;
+  }
+
+  // 101: de knop op de bridge is (nog) niet ingedrukt.
+  if (result.error.type === 101) {
+    return null;
+  }
+
+  throw new Error(result.error.description);
+}
+
 async function request({ address, key }, path, options = {}) {
 
   const response = await fetch(`${address}/clip/v2/resource/${path}`, {

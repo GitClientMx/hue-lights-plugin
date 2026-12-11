@@ -1,5 +1,5 @@
 import { fetchLights, permissionPattern, setBrightness, setLight, setRoom, watchEvents } from './hue.js';
-import { initSettings } from './settings.js';
+import { initSettings, openSettings } from './settings.js';
 
 const RECONNECT_MS = 5000;
 const REFRESH_DELAY_MS = 300;
@@ -573,7 +573,10 @@ async function load() {
   if (!address || !key) {
     list.replaceChildren();
     hiddenBox.hidden = true;
-    status.textContent = 'Vul eerst bij Instellingen het adres en de application key in.';
+    status.textContent = 'Koppel eerst je bridge bij Instellingen.';
+
+    // Bij een eerste start meteen naar het instellingenscherm.
+    openSettings();
 
     return;
   }
