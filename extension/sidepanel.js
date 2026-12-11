@@ -1,4 +1,4 @@
-import { fetchLights, permissionPattern, setLight } from './hue.js';
+import { fetchLights, permissionPattern, setBrightness, setLight } from './hue.js';
 
 const status = document.querySelector('#status');
 const help = document.querySelector('#help');
@@ -29,33 +29,41 @@ function showError(error, address, prefix = '') {
   help.hidden = !(error instanceof TypeError);
 }
 
+function describeState(light, brightness = light.brightness) {
+
+  if (!light.reachable) {
+    return 'Niet bereikbaar';
+  }
+
+  if (!light.on) {
+    return 'Uit';
+  }
+
+  return brightness === null ? 'Aan' : `Aan · ${Math.round(brightness)}%`;
+}
+
 function showState(item, light) {
 
   item.classList.toggle('on', light.on);
   item.classList.toggle('unreachable', !light.reachable);
 
-  const input = item.querySelector('input');
+  const input = item.querySelector('[role="switch"]');
   input.checked = light.on;
   input.disabled = !light.reachable;
 
-  const state = item.querySelector('.state');
+  item.querySelector('.state').textContent = describeState(light);
 
-  if (!light.reachable) {
-    state.textContent = 'Niet bereikbaar';
+  const slider = item.querySelector('[type="range"]');
 
-    return;
-  }
-
-  state.textContent = light.on ? 'Aan' : 'Uit';
-
-  if (light.on && light.brightness !== null) {
-    state.textContent += ` · ${Math.round(light.brightness)}%`;
+  if (slider) {
+    slider.hidden = !light.on;
+    slider.value = light.brightness;
   }
 }
 
 async function toggle(item, light, settings) {
 
-  const input = item.querySelector('input');
+  const input = item.querySelector('[role="switch"]');
   const on = input.checked;
 
   input.disabled = true;
@@ -70,6 +78,46 @@ async function toggle(item, light, settings) {
 
   // Bij een fout springt de schakelaar zo terug naar de laatst bekende stand.
   showState(item, light);
+}
+
+// Er loopt per lamp één opdracht tegelijk; daarna gaat alleen de nieuwste stand van de schuif nog mee.
+async function dim(item, light, settings) {
+
+  if (light.dimming) {
+    return;
+  }
+
+  const slider = item.querySelector('[type="range"]');
+  light.dimming = true;
+
+  try {
+
+    while (Number(slider.value) !== light.brightness) {
+      const brightness = Number(slider.value);
+      await setBrightness(settings, light.id, brightness);
+      light.brightness = brightness;
+    }
+
+    showSummary();
+  } catch (error) {
+    showError(error, settings.address, `${light.name}: `);
+  }
+
+  light.dimming = false;
+  showState(item, light);
+}
+
+function renderSlider(item, light, settings) {
+
+  const slider = document.createElement('input');
+  slider.type = 'range';
+  slider.min = 1;
+  slider.max = 100;
+  slider.setAttribute('aria-label', `Helderheid van ${light.name}`);
+  slider.addEventListener('input', () => item.querySelector('.state').textContent = describeState(light, Number(slider.value)));
+  slider.addEventListener('change', () => dim(item, light, settings));
+
+  return slider;
 }
 
 function renderLight(light, settings) {
@@ -91,6 +139,12 @@ function renderLight(light, settings) {
 
   label.append(name, state, input);
   item.append(label);
+
+  // Lampen en stekkers zonder dimfunctie krijgen geen schuif.
+  if (light.brightness !== null) {
+    item.append(renderSlider(item, light, settings));
+  }
+
   showState(item, light);
 
   return item;

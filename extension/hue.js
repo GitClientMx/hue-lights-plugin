@@ -52,6 +52,12 @@ export async function setLight(settings, id, on) {
   await request(settings, `light/${id}`, { method: 'PUT', body: JSON.stringify({ on: { on } }) });
 }
 
+/** Zet de helderheid van een lamp, als percentage van 1 tot 100. */
+export async function setBrightness(settings, id, brightness) {
+
+  await request(settings, `light/${id}`, { method: 'PUT', body: JSON.stringify({ dimming: { brightness } }) });
+}
+
 /** Haalt alle lampen op via de Hue API v2, gesorteerd op naam. */
 export async function fetchLights(settings) {
 
