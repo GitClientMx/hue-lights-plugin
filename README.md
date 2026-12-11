@@ -13,7 +13,11 @@ Met het oog in de kop verberg je een kamer. Onderaan, bij **Verborgen kamers**, 
 1. Open `edge://extensions` en zet **Ontwikkelaarsmodus** aan.
 2. Kies **Uitgepakte extensie laden** en selecteer de map `extension`.
 3. Klik in de werkbalk op **Hue Lampen**. Staat de knop er niet, maak hem dan zichtbaar via het menu Extensies.
-4. Klik in het zijpaneel op **Instellingen**, vul in het paneel het adres van de bridge en je application key in en sla op.
+4. Bij de eerste start opent het zijpaneel de instellingen. Klik op **Zoek bridge** en daarna op **Koppel**, en druk
+   binnen 30 seconden op de ronde knop op de bridge. De application key wordt vanzelf bewaard.
+
+Zoeken gaat via `https://discovery.meethue.com`. Lukt dat niet, vul dan zelf het adres van de bridge in. Heb je al een
+key, dan kun je die invullen bij **Handmatig instellen**.
 
 ## Certificaat
 
