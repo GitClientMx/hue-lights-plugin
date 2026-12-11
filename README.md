@@ -6,6 +6,8 @@ als er iets verandert, bijvoorbeeld via de Hue-app.
 Sleep een kamer aan zijn kop om de volgorde te veranderen, of gebruik de pijltjestoetsen op de greep. De volgorde
 wordt onthouden.
 
+Met het oog in de kop verberg je een kamer. Onderaan, bij **Verborgen kamers**, haal je die weer terug.
+
 ## Installeren
 
 1. Open `edge://extensions` en zet **Ontwikkelaarsmodus** aan.

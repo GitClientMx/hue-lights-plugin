@@ -8,6 +8,12 @@ const problem = document.querySelector('#error');
 const help = document.querySelector('#help');
 const list = document.querySelector('#lights');
 const openBridge = document.querySelector('#open-bridge');
+const hiddenBox = document.querySelector('#hidden-rooms');
+const hiddenList = document.querySelector('#hidden-list');
+
+// Een doorgestreept oog.
+const HIDE_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'
+  + '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 20 20 4"/></svg>';
 
 let lights = [];
 let rooms = [];
@@ -16,6 +22,7 @@ let stream = null;
 let refreshing = false;
 let outdated = false;
 let roomOrder = [];
+let hiddenRooms = [];
 let dragged = null;
 
 // Alleen het antwoord op de laatste aanvraag mag het paneel bijwerken.
@@ -35,6 +42,8 @@ function showSummary() {
     }
   }
 
+  showHidden();
+
   status.textContent = `${lights.length} lampen, ${lights.filter((light) => light.on).length} aan`;
 
   const unreachable = lights.filter((light) => !light.reachable).length;
@@ -42,6 +51,80 @@ function showSummary() {
   if (unreachable) {
     status.textContent += `, ${unreachable} niet bereikbaar`;
   }
+}
+
+// Verborgen kamers staan onderaan, met het aantal lampen dat daar nog brandt.
+function showHidden() {
+
+  let count = 0;
+  let on = 0;
+
+  for (const room of rooms) {
+    const hidden = hiddenRooms.includes(room.key);
+    const roomOn = room.lights.filter((light) => light.on).length;
+
+    room.section.hidden = hidden;
+    room.restore.hidden = !hidden;
+    room.restore.querySelector('.state').textContent = room.counter.textContent;
+
+    if (hidden) {
+      count++;
+      on += roomOn;
+    }
+  }
+
+  hiddenBox.hidden = !count;
+  hiddenBox.querySelector('summary').textContent = `Verborgen kamers (${count})` + (on ? ` · ${on} aan` : '');
+}
+
+function setHidden(key, hidden) {
+
+  hiddenRooms = hiddenRooms.filter((other) => other !== key);
+
+  if (hidden) {
+    hiddenRooms.push(key);
+  }
+
+  chrome.storage.local.set({ hiddenRooms });
+  showHidden();
+}
+
+function renderRestore(key, name) {
+
+  const item = document.createElement('li');
+
+  const title = document.createElement('span');
+  title.className = 'name';
+  title.textContent = name;
+
+  const state = document.createElement('span');
+  state.className = 'state';
+
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = 'Tonen';
+  button.setAttribute('aria-label', `${name} weer tonen`);
+  button.addEventListener('click', () => setHidden(key, false));
+
+  item.append(title, state, button);
+
+  return item;
+}
+
+function renderHideButton(key, name) {
+
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'hide';
+  button.innerHTML = HIDE_ICON;
+  button.title = 'Kamer verbergen';
+  button.setAttribute('aria-label', `${name} verbergen`);
+  button.addEventListener('click', () => {
+    setHidden(key, true);
+    hiddenBox.querySelector('summary').focus();
+  });
+
+  return button;
 }
 
 // Fouten staan los van het overzicht, zodat automatisch bijwerken ze niet meteen wist.
@@ -269,7 +352,11 @@ function moveByKey(event, section) {
 
   event.preventDefault();
 
-  const neighbour = up ? section.previousElementSibling : section.nextElementSibling;
+  let neighbour = up ? section.previousElementSibling : section.nextElementSibling;
+
+  while (neighbour?.hidden) {
+    neighbour = up ? neighbour.previousElementSibling : neighbour.nextElementSibling;
+  }
 
   if (neighbour) {
     // De buurman verplaatsen in plaats van deze kamer, zodat de focus op de greep blijft.
@@ -357,9 +444,15 @@ function renderRoom([info, members], settings) {
     heading.append(room.input);
   }
 
+  room.key = roomKey(info);
+  room.section = section;
+  room.restore = renderRestore(room.key, title.textContent);
+  hiddenList.append(room.restore);
   rooms.push(room);
-  section.dataset.room = roomKey(info);
+
+  section.dataset.room = room.key;
   makeMovable(section, heading, title.textContent);
+  counter.after(renderHideButton(room.key, title.textContent));
 
   const items = document.createElement('ul');
   items.append(...entries.map((entry) => entry.item));
@@ -372,6 +465,7 @@ function render(all) {
 
   lights = all;
   rooms = [];
+  hiddenList.replaceChildren();
   list.replaceChildren(...groupByRoom(lights).map((group) => renderRoom(group, settings)));
   showSummary();
 }
@@ -470,12 +564,14 @@ async function load() {
   clearError();
   status.textContent = 'Laden…';
 
-  const stored = await chrome.storage.local.get(['address', 'key', 'roomOrder']);
+  const stored = await chrome.storage.local.get(['address', 'key', 'roomOrder', 'hiddenRooms']);
   const { address, key } = stored;
   roomOrder = stored.roomOrder ?? [];
+  hiddenRooms = stored.hiddenRooms ?? [];
 
   if (!address || !key) {
     list.replaceChildren();
+    hiddenBox.hidden = true;
     status.textContent = 'Vul eerst bij Instellingen het adres en de application key in.';
 
     return;
@@ -483,6 +579,7 @@ async function load() {
 
   if (!await chrome.permissions.contains({ origins: [permissionPattern(address)] })) {
     list.replaceChildren();
+    hiddenBox.hidden = true;
     status.textContent = 'De extensie mag de bridge niet benaderen. Sla de instellingen opnieuw op.';
 
     return;
@@ -505,6 +602,7 @@ async function load() {
     }
 
     list.replaceChildren();
+    hiddenBox.hidden = true;
     status.textContent = '';
     showError(error, address);
   }
