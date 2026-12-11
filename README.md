@@ -3,6 +3,9 @@
 Een extensie voor Microsoft Edge die je Philips Hue-lampen in het zijpaneel toont, ze aan en uit zet en ze dimt, gegroepeerd per kamer, met een schakelaar voor de hele kamer. Het paneel werkt zichzelf bij
 als er iets verandert, bijvoorbeeld via de Hue-app.
 
+Sleep een kamer aan zijn kop om de volgorde te veranderen, of gebruik de pijltjestoetsen op de greep. De volgorde
+wordt onthouden.
+
 ## Installeren
 
 1. Open `edge://extensions` en zet **Ontwikkelaarsmodus** aan.

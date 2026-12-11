@@ -36,6 +36,18 @@ h1 {
   display: none;
 }
 
+h2[draggable] {
+  cursor: grab;
+}
+
+.grip {
+  opacity: 0.45;
+}
+
+.dragging {
+  opacity: 0.4;
+}
+
 h2 input[role="switch"]:disabled {
   opacity: 0.3;
 }

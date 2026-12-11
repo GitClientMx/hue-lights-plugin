@@ -15,6 +15,8 @@ let settings = null;
 let stream = null;
 let refreshing = false;
 let outdated = false;
+let roomOrder = [];
+let dragged = null;
 
 // Alleen het antwoord op de laatste aanvraag mag het paneel bijwerken.
 let latestRequest = 0;
@@ -236,12 +238,98 @@ async function toggleRoom(room, info, settings) {
   }
 }
 
-// Kamers op naam, met de lampen zonder kamer onderaan.
+function roomKey(info) {
+
+  return info?.id ?? 'none';
+}
+
+// Eerst je eigen volgorde. Nieuwe kamers volgen op naam, met de lampen zonder kamer onderaan.
 function groupByRoom(all) {
 
   const groups = Map.groupBy(all, (light) => light.room);
+  const rank = (info) => (roomOrder.indexOf(roomKey(info)) + 1) || roomOrder.length + 1;
 
-  return [...groups].sort(([a], [b]) => !a - !b || a.name.localeCompare(b.name, 'nl', { numeric: true }));
+  return [...groups].sort(([a], [b]) => rank(a) - rank(b) || !a - !b || a.name.localeCompare(b.name, 'nl', { numeric: true }));
+}
+
+function saveOrder() {
+
+  roomOrder = [...list.children].map((section) => section.dataset.room);
+  chrome.storage.local.set({ roomOrder });
+}
+
+// Met de pijltjestoetsen op de greep verplaats je een kamer zonder muis.
+function moveByKey(event, section) {
+
+  const up = event.key === 'ArrowUp';
+
+  if (!up && event.key !== 'ArrowDown') {
+    return;
+  }
+
+  event.preventDefault();
+
+  const neighbour = up ? section.previousElementSibling : section.nextElementSibling;
+
+  if (neighbour) {
+    // De buurman verplaatsen in plaats van deze kamer, zodat de focus op de greep blijft.
+    list.insertBefore(neighbour, up ? section.nextElementSibling : section);
+    saveOrder();
+    event.target.scrollIntoView({ block: 'nearest' });
+  }
+}
+
+function makeMovable(section, heading, name) {
+
+  const grip = document.createElement('span');
+  grip.className = 'grip';
+  grip.textContent = '⠿';
+  grip.tabIndex = 0;
+  grip.setAttribute('role', 'button');
+  grip.setAttribute('aria-label', `${name} verplaatsen met pijl omhoog of omlaag`);
+  grip.title = 'Sleep om te verplaatsen';
+  grip.addEventListener('keydown', (event) => moveByKey(event, section));
+  heading.prepend(grip);
+
+  heading.draggable = true;
+  heading.addEventListener('dragstart', (event) => {
+    dragged = section;
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData('text/plain', name);
+    section.classList.add('dragging');
+  });
+  heading.addEventListener('dragend', (event) => {
+    section.classList.remove('dragging');
+    dragged = null;
+
+    // Afgebroken met Escape of buiten de lijst losgelaten: terug naar de bewaarde volgorde.
+    if (event.dataTransfer.dropEffect === 'none') {
+      render(lights);
+    } else {
+      saveOrder();
+    }
+  });
+}
+
+// De kamer schuift tijdens het slepen al op zijn nieuwe plek.
+function dragOver(event) {
+
+  if (!dragged) {
+    return;
+  }
+
+  event.preventDefault();
+
+  const target = event.target.closest('section');
+
+  if (!target || target === dragged) {
+    return;
+  }
+
+  const box = target.getBoundingClientRect();
+  const below = event.clientY > box.top + box.height / 2;
+
+  list.insertBefore(dragged, below ? target.nextElementSibling : target);
 }
 
 function renderRoom([info, members], settings) {
@@ -270,6 +358,8 @@ function renderRoom([info, members], settings) {
   }
 
   rooms.push(room);
+  section.dataset.room = roomKey(info);
+  makeMovable(section, heading, title.textContent);
 
   const items = document.createElement('ul');
   items.append(...entries.map((entry) => entry.item));
@@ -380,7 +470,9 @@ async function load() {
   clearError();
   status.textContent = 'Laden…';
 
-  const { address, key } = await chrome.storage.local.get(['address', 'key']);
+  const stored = await chrome.storage.local.get(['address', 'key', 'roomOrder']);
+  const { address, key } = stored;
+  roomOrder = stored.roomOrder ?? [];
 
   if (!address || !key) {
     list.replaceChildren();
@@ -420,6 +512,15 @@ async function load() {
 
 document.querySelector('#refresh').addEventListener('click', load);
 document.querySelector('#settings').addEventListener('click', () => chrome.runtime.openOptionsPage());
-chrome.storage.onChanged.addListener(load);
+list.addEventListener('dragover', dragOver);
+list.addEventListener('drop', (event) => event.preventDefault());
+
+// Alleen andere instellingen vragen om opnieuw laden; de volgorde van de kamers niet.
+chrome.storage.onChanged.addListener((changes) => {
+
+  if (changes.address || changes.key) {
+    load();
+  }
+});
 
 load();
