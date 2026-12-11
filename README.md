@@ -1,6 +1,6 @@
 # Hue Lampen
 
-Een extensie voor Microsoft Edge die je Philips Hue-lampen in het zijpaneel toont, ze aan en uit zet en ze dimt, gegroepeerd per kamer.
+Een extensie voor Microsoft Edge die je Philips Hue-lampen in het zijpaneel toont, ze aan en uit zet en ze dimt, gegroepeerd per kamer, met een schakelaar voor de hele kamer.
 
 ## Installeren
 

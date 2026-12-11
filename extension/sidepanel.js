@@ -1,4 +1,4 @@
-import { fetchLights, permissionPattern, setBrightness, setLight } from './hue.js';
+import { fetchLights, permissionPattern, setBrightness, setLight, setRoom } from './hue.js';
 
 const status = document.querySelector('#status');
 const help = document.querySelector('#help');
@@ -17,6 +17,11 @@ function showSummary() {
     const on = room.lights.filter((light) => light.on).length;
     const none = room.lights.every((light) => !light.reachable);
     room.counter.textContent = on ? `${on} aan` : none ? 'niet bereikbaar' : 'alles uit';
+
+    if (room.input) {
+      room.input.checked = on > 0;
+      room.input.disabled = none || room.busy;
+    }
   }
 
   help.hidden = true;
@@ -171,31 +176,67 @@ function describeError(error) {
   return error.message;
 }
 
+async function toggleRoom(room, info, settings) {
+
+  const on = room.input.checked;
+
+  room.busy = true;
+  room.input.disabled = true;
+
+  try {
+    await setRoom(settings, info.groupId, on);
+
+    for (const { item, light } of room.entries) {
+      light.on = on && light.reachable;
+      showState(item, light);
+    }
+
+    room.busy = false;
+    showSummary();
+  } catch (error) {
+    room.busy = false;
+    showSummary();
+    showError(error, settings.address, `${info.name}: `);
+  }
+}
+
 // Kamers op naam, met de lampen zonder kamer onderaan.
 function groupByRoom(all) {
 
   const groups = Map.groupBy(all, (light) => light.room);
 
-  return [...groups].sort(([a], [b]) => (a === null) - (b === null) || String(a).localeCompare(String(b), 'nl', { numeric: true }));
+  return [...groups].sort(([a], [b]) => !a - !b || a.name.localeCompare(b.name, 'nl', { numeric: true }));
 }
 
-function renderRoom([name, members], settings) {
+function renderRoom([info, members], settings) {
 
   const section = document.createElement('section');
   const heading = document.createElement('h2');
 
   const title = document.createElement('span');
   title.className = 'name';
-  title.textContent = name ?? 'Zonder kamer';
+  title.textContent = info?.name ?? 'Zonder kamer';
 
   const counter = document.createElement('span');
   counter.className = 'state';
-  rooms.push({ lights: members, counter });
+  heading.append(title, counter);
+
+  const entries = members.map((light) => ({ light, item: renderLight(light, settings) }));
+  const room = { lights: members, entries, counter, input: null, busy: false };
+
+  if (info?.groupId) {
+    room.input = document.createElement('input');
+    room.input.type = 'checkbox';
+    room.input.setAttribute('role', 'switch');
+    room.input.setAttribute('aria-label', `Alle lampen in ${info.name}`);
+    room.input.addEventListener('change', () => toggleRoom(room, info, settings));
+    heading.append(room.input);
+  }
+
+  rooms.push(room);
 
   const items = document.createElement('ul');
-  items.append(...members.map((light) => renderLight(light, settings)));
-
-  heading.append(title, counter);
+  items.append(...entries.map((entry) => entry.item));
   section.append(heading, items);
 
   return section;
