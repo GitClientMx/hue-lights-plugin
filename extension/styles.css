@@ -250,49 +250,180 @@ li:not(.unreachable) input[role="switch"]:disabled {
   cursor: wait;
 }
 
-form {
+/* Instellingen */
+#settings-form {
   display: grid;
-  gap: 6px;
-  max-width: 420px;
+  gap: 12px;
   margin-top: 16px;
 }
 
-form p {
-  margin: 6px 0 0;
+.card {
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, currentColor 3%, transparent);
 }
 
-form p:empty {
-  display: none;
+.card h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-size: 15px;
 }
 
-form details {
-  margin-top: 16px;
+.step {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #0f6cbd;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
 }
 
-form summary {
-  cursor: pointer;
+.hint {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.4;
+  opacity: 0.75;
 }
 
-form details :is(label, input) {
+#settings-form label {
   display: block;
-  margin-top: 6px;
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 600;
 }
 
-form details input {
+.field-row {
+  display: flex;
+  gap: 8px;
+}
+
+.field-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+#settings-form input {
   box-sizing: border-box;
-  width: 100%;
-}
-
-form input {
-  padding: 6px 8px;
+  height: 34px;
+  padding: 0 10px;
   border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
   border-radius: 6px;
+  background: Field;
+  color: FieldText;
   font: inherit;
 }
 
-form button {
-  justify-self: start;
-  margin-top: 6px;
+#settings-form input:focus-visible {
+  outline: 2px solid #0f6cbd;
+  outline-offset: 1px;
+}
+
+#settings-form button {
+  height: 34px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+#settings-form button svg {
+  width: 16px;
+  height: 16px;
+}
+
+#settings-form .primary {
+  border-color: transparent;
+  background: #0f6cbd;
+  color: #fff;
+}
+
+#settings-form .primary:hover {
+  border-color: transparent;
+  background: #115ea3;
+}
+
+#settings-form .primary:active {
+  background: #0c4e87;
+}
+
+#settings-form button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* Meldingen met een kleur per toestand. */
+.notice {
+  --tone: #0f6cbd;
+
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--tone);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--tone) 10%, transparent);
+  line-height: 1.4;
+}
+
+.notice a {
+  color: light-dark(#0f6cbd, #6cb6ff);
+}
+
+.notice:empty,
+.notice[hidden] {
+  display: none;
+}
+
+.notice[data-state="ok"] {
+  --tone: light-dark(#2e7d32, #6fcf80);
+}
+
+.notice[data-state="error"] {
+  --tone: light-dark(#b10e1c, #ff8a96);
+}
+
+.notice[data-state="warning"] {
+  --tone: light-dark(#a85f00, #ffb74d);
+}
+
+.notice[data-state="busy"]::before {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+  border: 2px solid color-mix(in srgb, var(--tone) 30%, transparent);
+  border-top-color: var(--tone);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notice[data-state="busy"]::before {
+    animation-duration: 3s;
+  }
+}
+
+#settings-form summary {
+  padding: 4px 0;
+  font-size: 13px;
+  cursor: pointer;
+  opacity: 0.8;
+}
+
+#settings-form details[open] summary {
+  margin-bottom: 4px;
 }
 
 /* Het zijpaneel toont óf de lampen óf de instellingen. */

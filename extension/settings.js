@@ -24,9 +24,11 @@ function stopPairing() {
   pairButton.disabled = false;
 }
 
-function showStatus(message) {
+// state: info, busy, ok of error; het bepaalt de kleur en of er een draaiend pictogram bij staat.
+function showStatus(message, state = 'info') {
 
   status.textContent = message;
+  status.dataset.state = state;
   help.hidden = true;
 }
 
@@ -57,7 +59,7 @@ function readAddress() {
   try {
     return normalizeAddress(addressInput.value);
   } catch {
-    showStatus('Vul een geldig adres in, of klik op Zoek bridge.');
+    showStatus('Vul een geldig adres in, of klik op Zoek.', 'error');
 
     return null;
   }
@@ -69,7 +71,7 @@ async function askAccess(address) {
   const granted = await chrome.permissions.request({ origins: [permissionPattern(address)] });
 
   if (!granted) {
-    showStatus('Zonder toestemming kan de extensie de bridge niet benaderen.');
+    showStatus('Zonder toestemming kan de extensie de bridge niet benaderen.', 'error');
   }
 
   return granted;
@@ -86,19 +88,24 @@ async function search() {
 
   stopPairing();
   searchButton.disabled = true;
-  showStatus('Zoeken…');
+  showStatus('Zoeken…', 'busy');
 
   try {
     const addresses = await discoverBridges();
 
     if (!addresses.length) {
-      showStatus('Geen bridge gevonden. Staat hij aan en zit je op hetzelfde netwerk? Anders vul je het adres zelf in.');
+      showStatus('Geen bridge gevonden. Staat hij aan en zit je op hetzelfde netwerk? Anders vul je het adres zelf in.', 'error');
     } else {
       addressInput.value = addresses[0];
-      showStatus(addresses.length === 1 ? 'Bridge gevonden. Klik nu op Koppel.' : `Meer bridges gevonden: ${addresses.join(', ')}. Kies het juiste adres.`);
+
+      if (addresses.length === 1) {
+        showStatus('Bridge gevonden. Klik nu op Koppel.', 'ok');
+      } else {
+        showStatus(`Meer bridges gevonden: ${addresses.join(', ')}. Kies het juiste adres.`);
+      }
     }
   } catch (error) {
-    showStatus(error instanceof TypeError || error.name === 'TimeoutError' ? 'De zoekdienst is niet bereikbaar. Vul het adres zelf in.' : error.message);
+    showStatus(error instanceof TypeError || error.name === 'TimeoutError' ? 'De zoekdienst is niet bereikbaar. Vul het adres zelf in.' : error.message, 'error');
   }
 
   searchButton.disabled = false;
@@ -114,7 +121,7 @@ async function pair(onSaved) {
 
   const attempt = ++pairing;
   pairButton.disabled = true;
-  showStatus('Druk nu op de ronde knop op de bridge. Ik wacht…');
+  showStatus('Druk nu op de ronde knop op de bridge. Ik wacht…', 'busy');
 
   try {
 
@@ -138,7 +145,7 @@ async function pair(onSaved) {
       }
     }
 
-    showStatus('De knop is niet ingedrukt. Klik op Koppel om het opnieuw te proberen.');
+    showStatus('De knop is niet ingedrukt. Klik op Koppel om het opnieuw te proberen.', 'error');
   } catch (error) {
 
     if (attempt !== pairing) {
@@ -147,11 +154,11 @@ async function pair(onSaved) {
 
     // Een geweigerd certificaat en een onbereikbare bridge geven allebei een TypeError.
     if (error instanceof TypeError) {
-      showStatus('Geen verbinding met de bridge. Meestal vertrouwt Edge het certificaat nog niet.');
+      showStatus('Geen verbinding met de bridge. Meestal vertrouwt Edge het certificaat nog niet.', 'error');
       openBridge.href = address;
       help.hidden = false;
     } else {
-      showStatus(error.name === 'TimeoutError' ? 'De bridge geeft geen antwoord. Klopt het adres?' : error.message);
+      showStatus(error.name === 'TimeoutError' ? 'De bridge geeft geen antwoord. Klopt het adres?' : error.message, 'error');
     }
   }
 
@@ -171,7 +178,7 @@ async function save(event, onSaved) {
   }
 
   if (!key) {
-    showStatus('Klik op Koppel, of vul bij Handmatig instellen een key in.');
+    showStatus('Klik op Koppel, of vul bij Handmatig instellen een key in.', 'error');
 
     return;
   }
