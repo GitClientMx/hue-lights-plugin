@@ -1,17 +1,65 @@
-import { fetchLights, permissionPattern } from './hue.js';
+import { fetchLights, permissionPattern, setLight } from './hue.js';
 
 const status = document.querySelector('#status');
 const help = document.querySelector('#help');
 const list = document.querySelector('#lights');
 const openBridge = document.querySelector('#open-bridge');
 
+let lights = [];
+
 // Alleen het antwoord op de laatste aanvraag mag het paneel bijwerken.
 let latestRequest = 0;
 
-function renderLight(light) {
+function showSummary() {
+
+  help.hidden = true;
+  status.textContent = `${lights.length} lampen, ${lights.filter((light) => light.on).length} aan`;
+}
+
+function showError(error, address, prefix = '') {
+
+  status.textContent = prefix + describeError(error);
+  openBridge.href = address;
+  help.hidden = !(error instanceof TypeError);
+}
+
+function showState(item, light) {
+
+  item.classList.toggle('on', light.on);
+  item.querySelector('input').checked = light.on;
+
+  const state = item.querySelector('.state');
+  state.textContent = light.on ? 'Aan' : 'Uit';
+
+  if (light.on && light.brightness !== null) {
+    state.textContent += ` · ${Math.round(light.brightness)}%`;
+  }
+}
+
+async function toggle(item, light, settings) {
+
+  const input = item.querySelector('input');
+  const on = input.checked;
+
+  input.disabled = true;
+
+  try {
+    await setLight(settings, light.id, on);
+    light.on = on;
+    showSummary();
+  } catch (error) {
+    showError(error, settings.address, `${light.name}: `);
+  }
+
+  // Bij een fout springt de schakelaar zo terug naar de laatst bekende stand.
+  showState(item, light);
+  input.disabled = false;
+}
+
+function renderLight(light, settings) {
 
   const item = document.createElement('li');
-  item.classList.toggle('on', light.on);
+  const label = document.createElement('label');
 
   const name = document.createElement('span');
   name.className = 'name';
@@ -19,13 +67,15 @@ function renderLight(light) {
 
   const state = document.createElement('span');
   state.className = 'state';
-  state.textContent = light.on ? 'Aan' : 'Uit';
 
-  if (light.on && light.brightness !== null) {
-    state.textContent += ` · ${Math.round(light.brightness)}%`;
-  }
+  const input = document.createElement('input');
+  input.type = 'checkbox';
+  input.setAttribute('role', 'switch');
+  input.addEventListener('change', () => toggle(item, light, settings));
 
-  item.append(name, state);
+  label.append(name, state, input);
+  item.append(label);
+  showState(item, light);
 
   return item;
 }
@@ -68,14 +118,15 @@ async function load() {
   }
 
   try {
-    const lights = await fetchLights({ address, key });
+    const result = await fetchLights({ address, key });
 
     if (request !== latestRequest) {
       return;
     }
 
-    list.replaceChildren(...lights.map(renderLight));
-    status.textContent = `${lights.length} lampen, ${lights.filter((light) => light.on).length} aan`;
+    lights = result;
+    list.replaceChildren(...lights.map((light) => renderLight(light, { address, key })));
+    showSummary();
   } catch (error) {
 
     if (request !== latestRequest) {
@@ -83,9 +134,7 @@ async function load() {
     }
 
     list.replaceChildren();
-    status.textContent = describeError(error);
-    openBridge.href = address;
-    help.hidden = !(error instanceof TypeError);
+    showError(error, address);
   }
 }
 

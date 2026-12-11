@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Hue Lampen",
-  "version": "0.1.0",
-  "description": "Bekijk je Philips Hue-lampen in het zijpaneel.",
+  "version": "0.2.0",
+  "description": "Bedien je Philips Hue-lampen vanuit het zijpaneel.",
   "minimum_chrome_version": "116",
   "permissions": ["sidePanel", "storage"],
   "optional_host_permissions": ["https://*/*"],

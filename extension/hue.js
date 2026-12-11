@@ -14,10 +14,10 @@ export function permissionPattern(address) {
   return `https://${new URL(address).hostname}/*`;
 }
 
-/** Haalt alle lampen op via de Hue API v2, gesorteerd op naam. */
-export async function fetchLights({ address, key }) {
+async function request({ address, key }, path, options = {}) {
 
-  const response = await fetch(`${address}/clip/v2/resource/light`, {
+  const response = await fetch(`${address}/clip/v2/resource/${path}`, {
+    ...options,
     headers: { 'hue-application-key': key },
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
@@ -26,13 +26,38 @@ export async function fetchLights({ address, key }) {
     throw new Error('De bridge weigert de application key. Controleer de instellingen.');
   }
 
-  if (!response.ok) {
+  const body = await response.json().catch(() => null);
+
+  // De bridge kan ook bij een geslaagde status fouten melden, bijvoorbeeld voor een lamp zonder stroom.
+  if (body?.errors?.length) {
+    const description = body.errors.map((error) => error.description).join(' ');
+
+    if (description.includes('communication issues')) {
+      throw new Error('De bridge kan deze lamp niet bereiken. Staat er stroom op?');
+    }
+
+    throw new Error(description);
+  }
+
+  if (!response.ok || !body) {
     throw new Error(`De bridge antwoordde met status ${response.status}.`);
   }
 
-  const body = await response.json();
+  return body.data;
+}
 
-  return body.data
+/** Zet één lamp aan of uit. */
+export async function setLight(settings, id, on) {
+
+  await request(settings, `light/${id}`, { method: 'PUT', body: JSON.stringify({ on: { on } }) });
+}
+
+/** Haalt alle lampen op via de Hue API v2, gesorteerd op naam. */
+export async function fetchLights(settings) {
+
+  const data = await request(settings, 'light');
+
+  return data
     .map((light) => ({
       id: light.id,
       name: light.metadata.name,
