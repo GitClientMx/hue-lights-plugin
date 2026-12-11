@@ -1,4 +1,5 @@
 import { fetchLights, permissionPattern, setBrightness, setLight, setRoom, watchEvents } from './hue.js';
+import { initSettings } from './settings.js';
 
 const RECONNECT_MS = 5000;
 const REFRESH_DELAY_MS = 300;
@@ -609,7 +610,7 @@ async function load() {
 }
 
 document.querySelector('#refresh').addEventListener('click', load);
-document.querySelector('#settings').addEventListener('click', () => chrome.runtime.openOptionsPage());
+initSettings(load);
 list.addEventListener('dragover', dragOver);
 list.addEventListener('drop', (event) => event.preventDefault());
 

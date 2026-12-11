@@ -23,7 +23,7 @@ header {
   gap: 6px;
 }
 
-header button {
+:is(header, form) button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -37,16 +37,16 @@ header button {
   cursor: pointer;
 }
 
-header button:hover {
+:is(header, form) button:hover {
   border-color: color-mix(in srgb, currentColor 32%, transparent);
   background: color-mix(in srgb, currentColor 10%, transparent);
 }
 
-header button:active {
+:is(header, form) button:active {
   background: color-mix(in srgb, currentColor 16%, transparent);
 }
 
-header button:focus-visible {
+:is(header, form) button:focus-visible {
   outline: 2px solid #0f6cbd;
   outline-offset: 2px;
 }
@@ -254,8 +254,23 @@ form {
   display: grid;
   gap: 6px;
   max-width: 420px;
+  margin-top: 16px;
+}
+
+form input {
+  padding: 6px 8px;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: 6px;
+  font: inherit;
 }
 
 form button {
   justify-self: start;
+  margin-top: 6px;
+}
+
+/* Het zijpaneel toont óf de lampen óf de instellingen. */
+body.settings-open :is(#refresh, #settings, #status, #error, #help, #lights, #hidden-rooms),
+body:not(.settings-open) :is(#back, #settings-view) {
+  display: none;
 }
