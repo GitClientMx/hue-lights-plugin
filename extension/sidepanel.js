@@ -1,12 +1,20 @@
-import { fetchLights, permissionPattern, setBrightness, setLight, setRoom } from './hue.js';
+import { fetchLights, permissionPattern, setBrightness, setLight, setRoom, watchEvents } from './hue.js';
+
+const RECONNECT_MS = 5000;
+const REFRESH_DELAY_MS = 300;
 
 const status = document.querySelector('#status');
+const problem = document.querySelector('#error');
 const help = document.querySelector('#help');
 const list = document.querySelector('#lights');
 const openBridge = document.querySelector('#open-bridge');
 
 let lights = [];
 let rooms = [];
+let settings = null;
+let stream = null;
+let refreshing = false;
+let outdated = false;
 
 // Alleen het antwoord op de laatste aanvraag mag het paneel bijwerken.
 let latestRequest = 0;
@@ -18,13 +26,13 @@ function showSummary() {
     const none = room.lights.every((light) => !light.reachable);
     room.counter.textContent = on ? `${on} aan` : none ? 'niet bereikbaar' : 'alles uit';
 
-    if (room.input) {
+    // Tijdens een eigen opdracht blijft de schakelaar staan zoals je hem zette.
+    if (room.input && !room.busy) {
       room.input.checked = on > 0;
-      room.input.disabled = none || room.busy;
+      room.input.disabled = none;
     }
   }
 
-  help.hidden = true;
   status.textContent = `${lights.length} lampen, ${lights.filter((light) => light.on).length} aan`;
 
   const unreachable = lights.filter((light) => !light.reachable).length;
@@ -34,9 +42,16 @@ function showSummary() {
   }
 }
 
+// Fouten staan los van het overzicht, zodat automatisch bijwerken ze niet meteen wist.
+function clearError() {
+
+  problem.textContent = '';
+  help.hidden = true;
+}
+
 function showError(error, address, prefix = '') {
 
-  status.textContent = prefix + describeError(error);
+  problem.textContent = prefix + describeError(error);
   openBridge.href = address;
   help.hidden = !(error instanceof TypeError);
 }
@@ -63,14 +78,20 @@ function showState(item, light) {
   input.checked = light.on;
   input.disabled = !light.reachable;
 
-  item.querySelector('.state').textContent = describeState(light);
-
   const slider = item.querySelector('[type="range"]');
+
+  // Een schuif die je vasthoudt of die nog verstuurd wordt, verspringt niet onder je handen.
+  const held = light.dragging || light.dimming;
 
   if (slider) {
     slider.hidden = !light.on;
-    slider.value = light.brightness;
+
+    if (!held) {
+      slider.value = light.brightness;
+    }
   }
+
+  item.querySelector('.state').textContent = describeState(light, held ? Number(slider.value) : light.brightness);
 }
 
 async function toggle(item, light, settings) {
@@ -79,16 +100,19 @@ async function toggle(item, light, settings) {
   const on = input.checked;
 
   input.disabled = true;
+  light.busy = true;
 
   try {
     await setLight(settings, light.id, on);
     light.on = on;
+    clearError();
     showSummary();
   } catch (error) {
     showError(error, settings.address, `${light.name}: `);
   }
 
   // Bij een fout springt de schakelaar zo terug naar de laatst bekende stand.
+  light.busy = false;
   showState(item, light);
 }
 
@@ -110,6 +134,7 @@ async function dim(item, light, settings) {
       light.brightness = brightness;
     }
 
+    clearError();
     showSummary();
   } catch (error) {
     showError(error, settings.address, `${light.name}: `);
@@ -126,8 +151,18 @@ function renderSlider(item, light, settings) {
   slider.min = 1;
   slider.max = 100;
   slider.setAttribute('aria-label', `Helderheid van ${light.name}`);
-  slider.addEventListener('input', () => item.querySelector('.state').textContent = describeState(light, Number(slider.value)));
-  slider.addEventListener('change', () => dim(item, light, settings));
+  slider.addEventListener('input', () => {
+    light.dragging = true;
+    item.querySelector('.state').textContent = describeState(light, Number(slider.value));
+  });
+  slider.addEventListener('change', () => {
+    light.dragging = false;
+    dim(item, light, settings);
+  });
+
+  // Laat je los op de beginwaarde, dan komt er geen change.
+  slider.addEventListener('pointerup', () => light.dragging = false);
+  slider.addEventListener('blur', () => light.dragging = false);
 
   return slider;
 }
@@ -192,6 +227,7 @@ async function toggleRoom(room, info, settings) {
     }
 
     room.busy = false;
+    clearError();
     showSummary();
   } catch (error) {
     room.busy = false;
@@ -242,11 +278,106 @@ function renderRoom([info, members], settings) {
   return section;
 }
 
+function render(all) {
+
+  lights = all;
+  rooms = [];
+  list.replaceChildren(...groupByRoom(lights).map((group) => renderRoom(group, settings)));
+  showSummary();
+}
+
+// Alles waarvoor de regels opnieuw opgebouwd moeten worden, in plaats van alleen bijgewerkt.
+function layoutOf(all) {
+
+  return JSON.stringify(all.map((light) => [light.id, light.name, light.room?.name, light.room?.groupId, light.brightness === null]));
+}
+
+function update(fresh) {
+
+  if (layoutOf(fresh) !== layoutOf(lights)) {
+    render(fresh);
+
+    return;
+  }
+
+  const byId = new Map(fresh.map((light) => [light.id, light]));
+
+  for (const { item, light } of rooms.flatMap((room) => room.entries)) {
+
+    if (!light.busy && !light.dimming) {
+      Object.assign(light, byId.get(light.id), { room: light.room });
+      showState(item, light);
+    }
+  }
+
+  showSummary();
+}
+
+// Veel gebeurtenissen vlak na elkaar leiden samen tot één keer ophalen.
+async function refresh() {
+
+  outdated = true;
+
+  if (refreshing) {
+    return;
+  }
+
+  refreshing = true;
+
+  while (outdated) {
+    await new Promise((resolve) => setTimeout(resolve, REFRESH_DELAY_MS));
+    outdated = false;
+    const request = latestRequest;
+
+    try {
+      const fresh = await fetchLights(settings);
+
+      if (request === latestRequest) {
+        update(fresh);
+      }
+    } catch (error) {
+      showError(error, settings.address);
+    }
+  }
+
+  refreshing = false;
+}
+
+async function watch() {
+
+  stream?.abort();
+  stream = new AbortController();
+  const { signal } = stream;
+
+  try {
+    await watchEvents(settings, signal, () => {
+      clearError();
+      refresh();
+    });
+  } catch {
+    // De melding hieronder is voor een verbroken en een geweigerde verbinding hetzelfde.
+  }
+
+  if (signal.aborted) {
+    return;
+  }
+
+  problem.textContent = 'Automatisch bijwerken is onderbroken. Er wordt opnieuw verbonden…';
+
+  setTimeout(() => {
+
+    if (!signal.aborted) {
+      watch();
+    }
+  }, RECONNECT_MS);
+}
+
 async function load() {
 
   const request = ++latestRequest;
 
-  help.hidden = true;
+  stream?.abort();
+  clearError();
   status.textContent = 'Laden…';
 
   const { address, key } = await chrome.storage.local.get(['address', 'key']);
@@ -272,10 +403,9 @@ async function load() {
       return;
     }
 
-    lights = result;
-    rooms = [];
-    list.replaceChildren(...groupByRoom(lights).map((group) => renderRoom(group, { address, key })));
-    showSummary();
+    settings = { address, key };
+    render(result);
+    watch();
   } catch (error) {
 
     if (request !== latestRequest) {
@@ -283,6 +413,7 @@ async function load() {
     }
 
     list.replaceChildren();
+    status.textContent = '';
     showError(error, address);
   }
 }

@@ -1,5 +1,8 @@
 const TIMEOUT_MS = 8000;
 
+// Wijzigingen aan deze resources veranderen wat het paneel toont; sensoren en knoppen niet.
+const WATCHED_TYPES = new Set(['light', 'zigbee_connectivity', 'room']);
+
 /** Maakt van '192.168.2.3' of 'https://192.168.2.3/' steeds 'https://192.168.2.3'. */
 export function normalizeAddress(input) {
 
@@ -62,6 +65,52 @@ export async function setBrightness(settings, id, brightness) {
 export async function setRoom(settings, groupId, on) {
 
   await request(settings, `grouped_light/${groupId}`, { method: 'PUT', body: JSON.stringify({ on: { on } }) });
+}
+
+function isRelevant(line) {
+
+  if (!line.startsWith('data:')) {
+    return false;
+  }
+
+  return JSON.parse(line.slice(5)).some((event) => event.data.some((resource) => WATCHED_TYPES.has(resource.type)));
+}
+
+/**
+ * Luistert naar de eventstream van de bridge en roept onChange aan zodra er iets kan zijn veranderd,
+ * ook direct na het verbinden. Eindigt als de bridge de verbinding sluit of signal wordt afgebroken.
+ */
+export async function watchEvents({ address, key }, signal, onChange) {
+
+  // EventSource kan geen headers meesturen, dus lezen we de stream zelf. Hier hoort geen timeout op.
+  const response = await fetch(`${address}/eventstream/clip/v2`, {
+    headers: { 'hue-application-key': key, accept: 'text/event-stream' },
+    signal,
+  });
+
+  if (!response.ok) {
+    throw new Error(`De bridge antwoordde met status ${response.status}.`);
+  }
+
+  onChange();
+
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = '';
+
+  for (;;) {
+    const { value, done } = await reader.read();
+
+    if (done) {
+      return;
+    }
+
+    const lines = (buffer + value).split('\n');
+    buffer = lines.pop();
+
+    if (lines.some(isRelevant)) {
+      onChange();
+    }
+  }
 }
 
 /** Haalt alle lampen op via de Hue API v2, gesorteerd op naam. */

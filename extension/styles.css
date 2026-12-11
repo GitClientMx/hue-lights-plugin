@@ -28,6 +28,14 @@ h1 {
   font-size: 18px;
 }
 
+#error {
+  color: light-dark(#b10e1c, #ff99a4);
+}
+
+#error:empty {
+  display: none;
+}
+
 h2 input[role="switch"]:disabled {
   opacity: 0.3;
 }
