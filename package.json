@@ -7,7 +7,7 @@
     "locales": "node scripts/make-locales.mjs",
     "icons": "node scripts/make-icons.mjs",
     "screenshots": "node scripts/make-screenshots.mjs",
-    "test": "node scripts/test-i18n.mjs",
+    "test": "node scripts/test-i18n.mjs && node scripts/test-demo.mjs",
     "package": "node scripts/package.mjs"
   }
 }

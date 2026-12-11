@@ -23,7 +23,7 @@ header {
   gap: 6px;
 }
 
-:is(header, form) button {
+:is(header, form, .notice) button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -37,16 +37,16 @@ header {
   cursor: pointer;
 }
 
-:is(header, form) button:hover {
+:is(header, form, .notice) button:hover {
   border-color: color-mix(in srgb, currentColor 32%, transparent);
   background: color-mix(in srgb, currentColor 10%, transparent);
 }
 
-:is(header, form) button:active {
+:is(header, form, .notice) button:active {
   background: color-mix(in srgb, currentColor 16%, transparent);
 }
 
-:is(header, form) button:focus-visible {
+:is(header, form, .notice) button:focus-visible {
   outline: 2px solid #0f6cbd;
   outline-offset: 2px;
 }
@@ -368,6 +368,29 @@ li:not(.unreachable) input[role="switch"]:disabled {
   border-radius: 6px;
   background: color-mix(in srgb, var(--tone) 10%, transparent);
   line-height: 1.4;
+}
+
+.notice button {
+  margin-left: auto;
+  padding: 3px 10px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.demo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.demo-row .hint {
+  margin: 0;
+}
+
+.demo-row button {
+  flex: none;
+  white-space: nowrap;
 }
 
 .notice a {

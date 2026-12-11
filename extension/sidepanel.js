@@ -11,6 +11,7 @@ const help = document.querySelector('#help');
 const list = document.querySelector('#lights');
 const openBridge = document.querySelector('#open-bridge');
 const hiddenBox = document.querySelector('#hidden-rooms');
+const demoBanner = document.querySelector('#demo-banner');
 const hiddenList = document.querySelector('#hidden-list');
 
 // Een doorgestreept oog.
@@ -140,8 +141,11 @@ function clearError() {
 function showError(error, address, prefix = '') {
 
   problem.textContent = prefix + describeError(error);
-  openBridge.href = address;
-  help.hidden = !(error instanceof TypeError);
+  help.hidden = !(error instanceof TypeError) || !address;
+
+  if (address) {
+    openBridge.href = address;
+  }
 }
 
 function describeState(light, brightness = light.brightness) {
@@ -567,12 +571,16 @@ async function load() {
   clearError();
   status.textContent = t('loading');
 
-  const stored = await chrome.storage.local.get(['address', 'key', 'roomOrder', 'hiddenRooms']);
+  const stored = await chrome.storage.local.get(['address', 'key', 'roomOrder', 'hiddenRooms', 'demo']);
   const { address, key } = stored;
   roomOrder = stored.roomOrder ?? [];
   hiddenRooms = stored.hiddenRooms ?? [];
 
-  if (!address || !key) {
+  // In de demo bestaat de bridge alleen in het geheugen: geen adres, key of toestemming nodig.
+  const demo = Boolean(stored.demo);
+  demoBanner.hidden = !demo;
+
+  if (!demo && (!address || !key)) {
     list.replaceChildren();
     hiddenBox.hidden = true;
     status.textContent = t('need_pairing');
@@ -583,7 +591,7 @@ async function load() {
     return;
   }
 
-  if (!await chrome.permissions.contains({ origins: [permissionPattern(address)] })) {
+  if (!demo && !await chrome.permissions.contains({ origins: [permissionPattern(address)] })) {
     list.replaceChildren();
     hiddenBox.hidden = true;
     status.textContent = t('need_access');
@@ -592,13 +600,14 @@ async function load() {
   }
 
   try {
-    const result = await fetchLights({ address, key });
+    const connection = demo ? { demo: true } : { address, key };
+    const result = await fetchLights(connection);
 
     if (request !== latestRequest) {
       return;
     }
 
-    settings = { address, key };
+    settings = connection;
     render(result);
     watch();
   } catch (error) {
@@ -615,6 +624,7 @@ async function load() {
 }
 
 document.querySelector('#refresh').addEventListener('click', load);
+document.querySelector('#demo-leave').addEventListener('click', () => chrome.storage.local.remove('demo'));
 initSettings(load);
 list.addEventListener('dragover', dragOver);
 list.addEventListener('drop', (event) => event.preventDefault());
@@ -622,7 +632,7 @@ list.addEventListener('drop', (event) => event.preventDefault());
 // Alleen andere instellingen vragen om opnieuw laden; de volgorde van de kamers niet.
 chrome.storage.onChanged.addListener((changes) => {
 
-  if (changes.address || changes.key) {
+  if (changes.address || changes.key || changes.demo) {
     // Ook als de instellingen in een ander venster zijn aangepast, hoort dit paneel dan weer de lampen te tonen.
     closeSettings();
     load();
