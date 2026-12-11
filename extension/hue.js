@@ -1,3 +1,4 @@
+import { demoLights, demoSetBrightness, demoSetLight, demoSetRoom, demoWatch } from './demo.js';
 import { t } from './i18n.js';
 
 const TIMEOUT_MS = 8000;
@@ -95,17 +96,29 @@ async function request({ address, key }, path, options = {}) {
 /** Zet één lamp aan of uit. */
 export async function setLight(settings, id, on) {
 
+  if (settings.demo) {
+    return demoSetLight(id, on);
+  }
+
   await request(settings, `light/${id}`, { method: 'PUT', body: JSON.stringify({ on: { on } }) });
 }
 
 /** Zet de helderheid van een lamp, als percentage van 1 tot 100. */
 export async function setBrightness(settings, id, brightness) {
 
+  if (settings.demo) {
+    return demoSetBrightness(id, brightness);
+  }
+
   await request(settings, `light/${id}`, { method: 'PUT', body: JSON.stringify({ dimming: { brightness } }) });
 }
 
 /** Zet alle lampen van een kamer in één keer aan of uit. */
 export async function setRoom(settings, groupId, on) {
+
+  if (settings.demo) {
+    return demoSetRoom(groupId, on);
+  }
 
   await request(settings, `grouped_light/${groupId}`, { method: 'PUT', body: JSON.stringify({ on: { on } }) });
 }
@@ -123,7 +136,13 @@ function isRelevant(line) {
  * Luistert naar de eventstream van de bridge en roept onChange aan zodra er iets kan zijn veranderd,
  * ook direct na het verbinden. Eindigt als de bridge de verbinding sluit of signal wordt afgebroken.
  */
-export async function watchEvents({ address, key }, signal, onChange) {
+export async function watchEvents(settings, signal, onChange) {
+
+  if (settings.demo) {
+    return demoWatch(signal, onChange);
+  }
+
+  const { address, key } = settings;
 
   // EventSource kan geen headers meesturen, dus lezen we de stream zelf. Hier hoort geen timeout op.
   const response = await fetch(`${address}/eventstream/clip/v2`, {
@@ -158,6 +177,10 @@ export async function watchEvents({ address, key }, signal, onChange) {
 
 /** Haalt alle lampen op via de Hue API v2, gesorteerd op naam. */
 export async function fetchLights(settings) {
+
+  if (settings.demo) {
+    return demoLights();
+  }
 
   const [data, connections, rooms] = await Promise.all(['light', 'zigbee_connectivity', 'room'].map((path) => request(settings, path)));
 

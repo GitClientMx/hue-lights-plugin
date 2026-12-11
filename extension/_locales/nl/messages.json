@@ -176,6 +176,54 @@
   "no_permission": {
     "message": "Zonder toestemming kan de extensie de bridge niet benaderen."
   },
+  "demo_hint": {
+    "message": "Geen bridge? Probeer het met verzonnen lampen."
+  },
+  "demo_try": {
+    "message": "Probeer de demo"
+  },
+  "demo_banner": {
+    "message": "Demo: deze lampen zijn verzonnen."
+  },
+  "demo_leave": {
+    "message": "Demo verlaten"
+  },
+  "demo_room_living": {
+    "message": "Woonkamer"
+  },
+  "demo_room_kitchen": {
+    "message": "Keuken"
+  },
+  "demo_room_bedroom": {
+    "message": "Slaapkamer"
+  },
+  "demo_room_garden": {
+    "message": "Tuin"
+  },
+  "demo_light_ceiling": {
+    "message": "Plafondlamp"
+  },
+  "demo_light_sofa": {
+    "message": "Bank"
+  },
+  "demo_light_dining": {
+    "message": "Eettafel"
+  },
+  "demo_light_counter": {
+    "message": "Aanrecht"
+  },
+  "demo_light_island": {
+    "message": "Kookeiland"
+  },
+  "demo_light_bedside_left": {
+    "message": "Nachtlampje links"
+  },
+  "demo_light_bedside_right": {
+    "message": "Nachtlampje rechts"
+  },
+  "demo_light_garden": {
+    "message": "Tuinlamp"
+  },
   "manual": {
     "message": "Handmatig instellen"
   },

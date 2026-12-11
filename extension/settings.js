@@ -84,6 +84,7 @@ async function askAccess(address) {
 async function store(address, key, onSaved) {
 
   await chrome.storage.local.set({ address, key });
+  await chrome.storage.local.remove('demo');
   closeSettings();
   onSaved();
 }
@@ -205,6 +206,12 @@ export function initSettings(onSaved) {
     }
 
     location.reload();
+  });
+  document.querySelector('#demo').addEventListener('click', async () => {
+
+    await chrome.storage.local.set({ demo: true });
+    closeSettings();
+    onSaved();
   });
   searchButton.addEventListener('click', search);
   pairButton.addEventListener('click', () => pair(onSaved));

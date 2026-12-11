@@ -1,7 +1,8 @@
 # Lampen met Kaas (Lights with Kaas)
 
 Een extensie voor Microsoft Edge die je Philips Hue-lampen in het zijpaneel toont. Je schakelt en dimt ze, per kamer gegroepeerd, met een schakelaar voor de hele
-kamer. Het paneel werkt zichzelf bij als er iets verandert, bijvoorbeeld via de Hue-app. De interface is Engels en Nederlands.
+kamer. Het paneel werkt zichzelf bij als er iets verandert, bijvoorbeeld via de Hue-app. De interface is Engels en Nederlands. Geen bridge bij de hand? Bij de
+instellingen staat **Probeer de demo**, om alles te proberen met verzonnen lampen.
 
 Sleep een kamer aan zijn kop om de volgorde te veranderen, of gebruik de pijltjestoetsen op de greep. Met het oog in de kop verberg je een kamer; onderaan, bij
 **Verborgen kamers**, haal je die weer terug. De volgorde en de verborgen kamers worden onthouden.

@@ -15,6 +15,7 @@ De winkelschermen veranderen; gebruik dit als checklist en volg de actuele uitle
 - [x] Teksten voor de vermelding, uitleg per permissie en testnotities: [store-listing.md](store-listing.md).
 - [x] Logo van 300 × 300 pixels: `store/logo-300.png` (`npm run icons`).
 - [x] Schermafbeeldingen (1280 × 800, Engels en Nederlands) in `store/screenshots/`, gemaakt met `npm run screenshots` (zie hieronder).
+- [x] Demomodus (`extension/demo.js`): reviewers en nieuwsgierige gebruikers proberen alles met verzonnen lampen, zonder bridge en zonder netwerk. `npm test` bewaakt hem.
 - [x] `npm run package` maakt `release/edge-lights-<versie>.zip`: manifest in de root, zonder sourcemaps. Het vernieuwt eerst de vertalingen en controleert dan de
   versies, de naam en omschrijving, de maten van de iconen, en of alle bestanden erin zitten en er niets van internet geladen wordt.
 
@@ -27,9 +28,9 @@ De winkelschermen veranderen; gebruik dit als checklist en volg de actuele uitle
 2. **Schermafbeeldingen controleren.** Ze staan in `store/screenshots/` (1280 × 800): de lampen per kamer, het koppelen en het donkere thema, in het Engels en het
    Nederlands. Ze zijn gemaakt met `npm run screenshots`: Microsoft Edge (headless) laat de echte extensie draaien met een nagebootste bridge met verzonnen
    kamers en lampen. Er komt niets van jouw huis in voor. Het zijn echte afbeeldingen van de interface, maar niet van de extensie in een echte Edge.
-3. **Een demo-video opnemen.** Reviewers hebben waarschijnlijk geen Hue Bridge. Neem een korte video (1 tot 2 minuten) op van de hele stroom met je eigen bridge:
-   zoeken, koppelen, schakelen, dimmen, een kamer verbergen. Zet hem als niet-openbare video online en vul de link in bij de testnotities in `store-listing.md`
-   (`<DEMO-VIDEO-URL>`). Dit is de grootste kans op een afwijzing; zie hieronder.
+3. **Een demo-video opnemen (optioneel).** De demomodus laat reviewers alles proberen, dus een video is niet meer nodig. Hij helpt wel bij de koppeling met een echte
+   bridge, die een tester niet kan zien: zoeken, koppelen, het certificaat. Wil je er een: 1 tot 2 minuten, als niet-openbare video, en vul de link in bij de testnotities
+   in `store-listing.md` (`<DEMO-VIDEO-URL>`). Laat die regel anders weg.
 4. **Privacybeleid online zetten.** De repository is openbaar. Controleer dat
    <https://github.com/GitClientMx/hue-lights-plugin/blob/master/PRIVACY.md> zonder inloggen opent. Dat adres vul je in de winkel in.
 5. **Account aanmaken.** Edge: [Partner Center](https://partner.microsoft.com/dashboard/microsoftedge/overview) met een Microsoft-account; vul de gegevens van
@@ -42,9 +43,8 @@ De winkelschermen veranderen; gebruik dit als checklist en volg de actuele uitle
 
 ## 3. Punten waar reviewers op letten
 
-- **Testbaarheid:** zonder Hue Bridge doet de extensie weinig. Dat is de grootste kans op een afwijzing. De demo-video en de lijst van wat zonder bridge te
-  controleren valt (in de testnotities) zijn bedoeld om dat op te vangen. Wil je zekerheid, bouw dan een demomodus met een nagebootste bridge die een tester kan
-  aanzetten; dat is nu niet gedaan.
+- **Testbaarheid:** zonder Hue Bridge doet de extensie niets, en dat was de grootste kans op afwijzing. De demomodus ("Probeer de demo" in de instellingen) laat een tester
+  alles proberen met verzonnen lampen; de testnotities in `store-listing.md` beginnen daarmee. Laat dat zo staan.
 - **Brede optionele toegang:** het manifest heeft `optional_host_permissions: https://*/*`. Dat klinkt breed, maar het is nodig omdat het adres van de bridge voor
   iedereen anders is. De extensie vraagt in de praktijk toegang tot één adres, op het moment dat de gebruiker opslaat of koppelt. De uitleg staat in de permissietekst;
   laat die zo in het formulier staan.

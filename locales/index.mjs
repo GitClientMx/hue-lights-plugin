@@ -134,6 +134,24 @@ export const MESSAGES = {
     nl: "Zonder toestemming kan de extensie de bridge niet benaderen.",
   },
 
+  // Demomodus
+  demo_hint: { en: "No bridge? Try it with made-up lights.", nl: "Geen bridge? Probeer het met verzonnen lampen." },
+  demo_try: { en: "Try the demo", nl: "Probeer de demo" },
+  demo_banner: { en: "Demo: these lights are made up.", nl: "Demo: deze lampen zijn verzonnen." },
+  demo_leave: { en: "Leave demo", nl: "Demo verlaten" },
+  demo_room_living: { en: "Living room", nl: "Woonkamer" },
+  demo_room_kitchen: { en: "Kitchen", nl: "Keuken" },
+  demo_room_bedroom: { en: "Bedroom", nl: "Slaapkamer" },
+  demo_room_garden: { en: "Garden", nl: "Tuin" },
+  demo_light_ceiling: { en: "Ceiling light", nl: "Plafondlamp" },
+  demo_light_sofa: { en: "Sofa", nl: "Bank" },
+  demo_light_dining: { en: "Dining table", nl: "Eettafel" },
+  demo_light_counter: { en: "Counter", nl: "Aanrecht" },
+  demo_light_island: { en: "Island", nl: "Kookeiland" },
+  demo_light_bedside_left: { en: "Bedside left", nl: "Nachtlampje links" },
+  demo_light_bedside_right: { en: "Bedside right", nl: "Nachtlampje rechts" },
+  demo_light_garden: { en: "Garden light", nl: "Tuinlamp" },
+
   // Instellingen: handmatig en taal
   manual: { en: "Set up manually", nl: "Handmatig instellen" },
   manual_hint: {

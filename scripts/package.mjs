@@ -32,6 +32,7 @@ class Packager {
     "sidepanel.js",
     "settings.js",
     "hue.js",
+    "demo.js",
     "i18n.js",
     "styles.css",
     "icons/icon16.png",

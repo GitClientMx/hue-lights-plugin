@@ -176,6 +176,54 @@
   "no_permission": {
     "message": "Without permission the extension cannot reach the bridge."
   },
+  "demo_hint": {
+    "message": "No bridge? Try it with made-up lights."
+  },
+  "demo_try": {
+    "message": "Try the demo"
+  },
+  "demo_banner": {
+    "message": "Demo: these lights are made up."
+  },
+  "demo_leave": {
+    "message": "Leave demo"
+  },
+  "demo_room_living": {
+    "message": "Living room"
+  },
+  "demo_room_kitchen": {
+    "message": "Kitchen"
+  },
+  "demo_room_bedroom": {
+    "message": "Bedroom"
+  },
+  "demo_room_garden": {
+    "message": "Garden"
+  },
+  "demo_light_ceiling": {
+    "message": "Ceiling light"
+  },
+  "demo_light_sofa": {
+    "message": "Sofa"
+  },
+  "demo_light_dining": {
+    "message": "Dining table"
+  },
+  "demo_light_counter": {
+    "message": "Counter"
+  },
+  "demo_light_island": {
+    "message": "Island"
+  },
+  "demo_light_bedside_left": {
+    "message": "Bedside left"
+  },
+  "demo_light_bedside_right": {
+    "message": "Bedside right"
+  },
+  "demo_light_garden": {
+    "message": "Garden light"
+  },
   "manual": {
     "message": "Set up manually"
   },
