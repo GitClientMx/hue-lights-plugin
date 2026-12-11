@@ -308,7 +308,7 @@ li:not(.unreachable) input[role="switch"]:disabled {
   min-width: 0;
 }
 
-#settings-form input {
+#settings-form :is(input, select) {
   box-sizing: border-box;
   height: 34px;
   padding: 0 10px;
@@ -319,7 +319,7 @@ li:not(.unreachable) input[role="switch"]:disabled {
   font: inherit;
 }
 
-#settings-form input:focus-visible {
+#settings-form :is(input, select):focus-visible {
   outline: 2px solid #0f6cbd;
   outline-offset: 1px;
 }
@@ -413,6 +413,21 @@ li:not(.unreachable) input[role="switch"]:disabled {
   .notice[data-state="busy"]::before {
     animation-duration: 3s;
   }
+}
+
+.language {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.language label {
+  margin: 0;
+}
+
+.language select {
+  min-width: 160px;
 }
 
 #settings-form summary {

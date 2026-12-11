@@ -1,79 +1,79 @@
 <!doctype html>
-<html lang="nl">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hue Lampen</title>
+  <title>Lights with Kaas</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <div class="top">
   <header>
-    <h1>Lampen</h1>
-    <button type="button" id="refresh" title="Vernieuwen">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>
-      </svg>
-      <span class="label">Vernieuwen</span>
+    <h1 data-i18n="title_lights"></h1>
+    <button type="button" id="refresh" data-i18n-title="refresh">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+      <span class="label" data-i18n="refresh"></span>
     </button>
-    <button type="button" id="settings" title="Instellingen">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>
-      </svg>
-      <span class="label">Instellingen</span>
+    <button type="button" id="settings" data-i18n-title="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+      <span class="label" data-i18n="settings"></span>
     </button>
     <button type="button" id="back">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M19 12H5M11 6l-6 6 6 6"/>
-      </svg>
-      Terug
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      <span data-i18n="back"></span>
     </button>
   </header>
   <p id="status" role="status"></p>
   <p id="error" role="alert"></p>
   <p id="help" hidden>
-    <a id="open-bridge" target="_blank" rel="noreferrer">Open de bridge in een tabblad</a>,
-    accepteer de certificaatwaarschuwing en klik daarna op Vernieuwen.
+    <a id="open-bridge" target="_blank" rel="noreferrer" data-i18n="help_open_bridge"></a><span data-i18n="help_then_refresh"></span>
   </p>
   </div>
   <div id="settings-view">
     <form id="settings-form">
       <div class="card">
-        <h3><span class="step">1</span> Bridge</h3>
-        <p class="hint">Het adres van je Hue Bridge in je netwerk. Laat het zoeken, of vul het zelf in.</p>
-        <label for="address">Adres</label>
+        <h3><span class="step">1</span> <span data-i18n="step_bridge"></span></h3>
+        <p class="hint" data-i18n="bridge_hint"></p>
+        <label for="address" data-i18n="address_label"></label>
         <div class="field-row">
           <input id="address" placeholder="192.168.2.3" autocomplete="off">
           <button type="button" id="search">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
-            Zoek
+            <span data-i18n="search"></span>
           </button>
         </div>
       </div>
       <div class="card">
-        <h3><span class="step">2</span> Koppelen</h3>
-        <p class="hint">Klik op Koppel en druk daarna binnen 30 seconden op de ronde knop op de bridge.</p>
+        <h3><span class="step">2</span> <span data-i18n="step_pair"></span></h3>
+        <p class="hint" data-i18n="pair_hint"></p>
         <button type="button" id="pair" class="primary">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
-          Koppel
+          <span data-i18n="pair"></span>
         </button>
       </div>
       <p id="settings-status" class="notice" role="status"></p>
       <p id="pair-help" class="notice" data-state="warning" hidden>
         <span>
-          <a id="pair-bridge" target="_blank" rel="noreferrer">Open de bridge in een tabblad</a>,
-          accepteer de certificaatwaarschuwing en klik daarna weer op Koppel.
+          <a id="pair-bridge" target="_blank" rel="noreferrer" data-i18n="help_open_bridge"></a><span data-i18n="pair_help_then"></span>
         </span>
       </p>
       <details>
-        <summary>Handmatig instellen</summary>
-        <p class="hint">Heb je al een application key, of is alleen het adres veranderd?</p>
-        <label for="key">Application key</label>
+        <summary data-i18n="manual"></summary>
+        <p class="hint" data-i18n="manual_hint"></p>
+        <label for="key" data-i18n="key_label"></label>
         <div class="field-row">
           <input id="key" type="password" autocomplete="off">
-          <button type="submit">Opslaan</button>
+          <button type="submit" data-i18n="save"></button>
         </div>
       </details>
+      <div class="language">
+        <label for="language" data-i18n="language_label"></label>
+        <select id="language">
+          <option value="" data-i18n="language_auto"></option>
+          <option value="en">English</option>
+          <option value="nl">Nederlands</option>
+        </select>
+      </div>
     </form>
   </div>
   <main id="lights"></main>

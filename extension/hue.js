@@ -1,3 +1,5 @@
+import { t } from './i18n.js';
+
 const TIMEOUT_MS = 8000;
 
 // Wijzigingen aan deze resources veranderen wat het paneel toont; sensoren en knoppen niet.
@@ -23,11 +25,11 @@ export async function discoverBridges() {
   const response = await fetch('https://discovery.meethue.com/', { signal: AbortSignal.timeout(TIMEOUT_MS) });
 
   if (response.status === 429) {
-    throw new Error('De zoekdienst is even te vaak gebruikt. Probeer het later of vul het adres zelf in.');
+    throw new Error(t('error_discovery_rate'));
   }
 
   if (!response.ok) {
-    throw new Error(`De zoekdienst antwoordde met status ${response.status}.`);
+    throw new Error(t('error_discovery_status', response.status));
   }
 
   const bridges = await response.json();
@@ -67,7 +69,7 @@ async function request({ address, key }, path, options = {}) {
   });
 
   if (response.status === 401 || response.status === 403) {
-    throw new Error('De bridge weigert de application key. Controleer de instellingen.');
+    throw new Error(t('error_key_rejected'));
   }
 
   const body = await response.json().catch(() => null);
@@ -77,14 +79,14 @@ async function request({ address, key }, path, options = {}) {
     const description = body.errors.map((error) => error.description).join(' ');
 
     if (description.includes('communication issues')) {
-      throw new Error('De bridge kan deze lamp niet bereiken. Staat er stroom op?');
+      throw new Error(t('error_light_unreachable'));
     }
 
     throw new Error(description);
   }
 
   if (!response.ok || !body) {
-    throw new Error(`De bridge antwoordde met status ${response.status}.`);
+    throw new Error(t('error_bridge_status', response.status));
   }
 
   return body.data;
@@ -130,7 +132,7 @@ export async function watchEvents({ address, key }, signal, onChange) {
   });
 
   if (!response.ok) {
-    throw new Error(`De bridge antwoordde met status ${response.status}.`);
+    throw new Error(t('error_bridge_status', response.status));
   }
 
   onChange();

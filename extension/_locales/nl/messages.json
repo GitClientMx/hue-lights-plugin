@@ -1,0 +1,200 @@
+{
+  "app_name": {
+    "message": "Lampen met Kaas"
+  },
+  "app_description": {
+    "message": "Bedien je Philips Hue-lampen vanuit het zijpaneel: schakelen, dimmen, per kamer groeperen en zelf ordenen."
+  },
+  "action_title": {
+    "message": "Lampenpaneel openen"
+  },
+  "title_lights": {
+    "message": "Lampen"
+  },
+  "title_settings": {
+    "message": "Instellingen"
+  },
+  "refresh": {
+    "message": "Vernieuwen"
+  },
+  "settings": {
+    "message": "Instellingen"
+  },
+  "back": {
+    "message": "Terug"
+  },
+  "loading": {
+    "message": "Laden…"
+  },
+  "count_lights_one": {
+    "message": "{0} lamp"
+  },
+  "count_lights_other": {
+    "message": "{0} lampen"
+  },
+  "count_on": {
+    "message": "{0} aan"
+  },
+  "count_unreachable": {
+    "message": "{0} niet bereikbaar"
+  },
+  "room_all_off": {
+    "message": "alles uit"
+  },
+  "room_unreachable": {
+    "message": "niet bereikbaar"
+  },
+  "no_room": {
+    "message": "Zonder kamer"
+  },
+  "state_off": {
+    "message": "Uit"
+  },
+  "state_on": {
+    "message": "Aan"
+  },
+  "state_on_percent": {
+    "message": "Aan · {0}%"
+  },
+  "state_unreachable": {
+    "message": "Niet bereikbaar"
+  },
+  "brightness_label": {
+    "message": "Helderheid van {0}"
+  },
+  "room_switch_label": {
+    "message": "Alle lampen in {0}"
+  },
+  "grip_label": {
+    "message": "{0} verplaatsen met pijl omhoog of omlaag"
+  },
+  "grip_title": {
+    "message": "Sleep om te verplaatsen"
+  },
+  "hide_room": {
+    "message": "Kamer verbergen"
+  },
+  "hide_room_label": {
+    "message": "{0} verbergen"
+  },
+  "hidden_rooms": {
+    "message": "Verborgen kamers ({0})"
+  },
+  "show": {
+    "message": "Tonen"
+  },
+  "show_label": {
+    "message": "{0} weer tonen"
+  },
+  "need_pairing": {
+    "message": "Koppel eerst je bridge bij Instellingen."
+  },
+  "need_access": {
+    "message": "De extensie mag de bridge niet benaderen. Sla de instellingen opnieuw op."
+  },
+  "stream_interrupted": {
+    "message": "Automatisch bijwerken is onderbroken. Er wordt opnieuw verbonden…"
+  },
+  "help_open_bridge": {
+    "message": "Open de bridge in een tabblad"
+  },
+  "help_then_refresh": {
+    "message": ", accepteer de certificaatwaarschuwing en klik daarna op Vernieuwen."
+  },
+  "error_timeout": {
+    "message": "De bridge geeft geen antwoord. Zit je op hetzelfde netwerk?"
+  },
+  "error_no_connection": {
+    "message": "Geen verbinding met de bridge. Meestal vertrouwt Edge het certificaat nog niet."
+  },
+  "error_key_rejected": {
+    "message": "De bridge weigert de application key. Controleer de instellingen."
+  },
+  "error_light_unreachable": {
+    "message": "De bridge kan deze lamp niet bereiken. Staat er stroom op?"
+  },
+  "error_bridge_status": {
+    "message": "De bridge antwoordde met status {0}."
+  },
+  "error_discovery_rate": {
+    "message": "De zoekdienst is even te vaak gebruikt. Probeer het later of vul het adres zelf in."
+  },
+  "error_discovery_status": {
+    "message": "De zoekdienst antwoordde met status {0}."
+  },
+  "step_bridge": {
+    "message": "Bridge"
+  },
+  "bridge_hint": {
+    "message": "Het adres van je Hue Bridge in je netwerk. Laat het zoeken, of vul het zelf in."
+  },
+  "address_label": {
+    "message": "Adres"
+  },
+  "search": {
+    "message": "Zoek"
+  },
+  "searching": {
+    "message": "Zoeken…"
+  },
+  "invalid_address": {
+    "message": "Vul een geldig adres in, of klik op Zoek."
+  },
+  "bridge_found": {
+    "message": "Bridge gevonden. Klik nu op Koppel."
+  },
+  "bridges_found": {
+    "message": "Meer bridges gevonden: {0}. Kies het juiste adres."
+  },
+  "no_bridge_found": {
+    "message": "Geen bridge gevonden. Staat hij aan en zit je op hetzelfde netwerk? Anders vul je het adres zelf in."
+  },
+  "discovery_unreachable": {
+    "message": "De zoekdienst is niet bereikbaar. Vul het adres zelf in."
+  },
+  "step_pair": {
+    "message": "Koppelen"
+  },
+  "pair_hint": {
+    "message": "Klik op Koppel en druk daarna binnen 30 seconden op de ronde knop op de bridge."
+  },
+  "pair": {
+    "message": "Koppel"
+  },
+  "pair_waiting": {
+    "message": "Druk nu op de ronde knop op de bridge. Ik wacht…"
+  },
+  "pair_timeout": {
+    "message": "De knop is niet ingedrukt. Klik op Koppel om het opnieuw te proberen."
+  },
+  "pair_help_then": {
+    "message": ", accepteer de certificaatwaarschuwing en klik daarna weer op Koppel."
+  },
+  "pair_no_answer": {
+    "message": "De bridge geeft geen antwoord. Klopt het adres?"
+  },
+  "no_permission": {
+    "message": "Zonder toestemming kan de extensie de bridge niet benaderen."
+  },
+  "manual": {
+    "message": "Handmatig instellen"
+  },
+  "manual_hint": {
+    "message": "Heb je al een application key, of is alleen het adres veranderd?"
+  },
+  "key_label": {
+    "message": "Application key"
+  },
+  "save": {
+    "message": "Opslaan"
+  },
+  "key_missing": {
+    "message": "Klik op Koppel, of vul bij Handmatig instellen een key in."
+  },
+  "language_label": {
+    "message": "Taal"
+  },
+  "language_auto": {
+    "message": "Automatisch (browser)"
+  }
+}

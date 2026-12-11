@@ -1,0 +1,13 @@
+{
+  "name": "edge-lights",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "locales": "node scripts/make-locales.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "screenshots": "node scripts/make-screenshots.mjs",
+    "test": "node scripts/test-i18n.mjs",
+    "package": "node scripts/package.mjs"
+  }
+}
